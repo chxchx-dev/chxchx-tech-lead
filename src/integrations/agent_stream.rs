@@ -261,12 +261,17 @@ fn claude(record: &Map<String, Value>) -> Vec<Value> {
                 "context_window":window, "primary":null, "secondary":null, "plan":null
             })));
         }
+        let subtype = string(record.get("subtype"));
         if record
             .get("is_error")
             .and_then(Value::as_bool)
             .unwrap_or(false)
+            || subtype.starts_with("error")
         {
-            let message = record.get("result").or_else(|| record.get("subtype"));
+            let message = record
+                .get("result")
+                .filter(|v| v.as_str().is_some_and(|t| !t.is_empty()))
+                .or_else(|| record.get("subtype"));
             events.push(event(json!({
                 "type":"error",
                 "message": if string(message).is_empty() { "Error".to_owned() } else { string(message) }

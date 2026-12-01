@@ -577,6 +577,7 @@ fn tick(state: &mut Dashboard) {
             let remote = turn.is_remote();
             drop(turn);
             let replies = std::mem::take(&mut chat.turn_replies);
+            let silent_end = replies.is_empty() && !remote;
             if let Some(pick) = chat.turn_pick.take() {
                 let usage = &chat.model.usage;
                 let (mut input, mut output) = (
@@ -664,6 +665,17 @@ fn tick(state: &mut Dashboard) {
             images::cleanup(chat);
             chat.model.live.clear();
             chat.model.expire_live_requests();
+            if code == 0
+                && !cancelled
+                && silent_end
+                && !chat.model.entries.iter().any(|e| e.kind == Kind::Error)
+            {
+                chat.model.apply(&json!({
+                    "schema": model::SCHEMA, "schema_version": model::SCHEMA_VERSION,
+                    "type": "notice",
+                    "message": "El agente terminó sin dar una respuesta de texto. Si esperabas más, escribe «continúa».",
+                }));
+            }
             if code != 0 && !cancelled && !chat.model.entries.iter().any(|e| e.kind == Kind::Error)
             {
                 let detail = stderr.trim();

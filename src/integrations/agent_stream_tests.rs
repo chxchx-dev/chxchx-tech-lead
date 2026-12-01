@@ -205,3 +205,16 @@ fn a_claude_rate_limit_event_becomes_the_five_hour_and_weekly_windows() {
     let bare = json!({"type":"rate_limit_event", "rate_limit_info":{"status":"allowed"}});
     assert!(normalize("Claude", &bare).is_empty());
 }
+
+#[test]
+fn claude_result_that_ends_in_an_error_subtype_is_shown_even_without_is_error() {
+    let events = normalize(
+        "Claude",
+        &json!({"type":"result","subtype":"error_max_turns","is_error":false,"usage":{}}),
+    );
+    let error = events
+        .iter()
+        .find(|event| event["type"] == "error")
+        .expect("the cut-off turn is reported");
+    assert_eq!(error["message"], "error_max_turns");
+}
