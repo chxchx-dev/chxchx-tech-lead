@@ -1,12 +1,12 @@
 # agent-adapter
 
 Servicio que conduce Codex (`codex app-server`) y OpenCode (`opencode serve`) en su modo en vivo para el
-producto Rust de ChxChx. Solo usa la biblioteca estándar de Python (3.11+).
+producto Rust de ChxStudio. Solo usa la biblioteca estándar de Python (3.11+).
 
 **Rust decide, el servicio ejecuta.** Rust conserva trust, configuración, nivel de acceso, contexto y transcript.
 Le pasa al servicio una solicitud con el proceso exacto que debe lanzar; el servicio habla el protocolo del
 proveedor, traduce lo que imprime a eventos `chxchx.agent-event` v1 y reenvía las respuestas de la persona.
-No lee archivos de proyecto ni ajustes de ChxChx.
+No lee archivos de proyecto ni ajustes de ChxStudio.
 
 ## Contrato (versión 1)
 

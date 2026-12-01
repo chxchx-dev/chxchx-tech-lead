@@ -106,12 +106,12 @@ pub fn parse_description(text: &str) -> Result<Description, String> {
     let value: Value = serde_json::from_str(text.trim())
         .map_err(|error| format!("El servicio de agentes no respondió JSON: {error}"))?;
     if value["schema"].as_str() != Some("chxchx.agent-adapter") {
-        return Err("Ese programa no es el servicio de agentes de ChxChx".to_owned());
+        return Err("Ese programa no es el servicio de agentes de ChxStudio".to_owned());
     }
     let version = value["contract_version"].as_i64();
     if version != Some(CONTRACT_VERSION) {
         return Err(format!(
-            "El servicio de agentes habla el contrato {version:?}; esta versión de ChxChx usa el {CONTRACT_VERSION}"
+            "El servicio de agentes habla el contrato {version:?}; esta versión de ChxStudio usa el {CONTRACT_VERSION}"
         ));
     }
     Ok(Description {
@@ -156,7 +156,7 @@ pub fn locate(project: Option<&Path>) -> Option<PathBuf> {
 /// What to tell someone whose Codex or OpenCode chat cannot start because the service is missing.
 pub fn missing_hint() -> String {
     format!(
-        "No pude preparar el servicio de agentes de ChxChx (`{PROGRAM}`), que conduce a Codex y OpenCode. \
+        "No pude preparar el servicio de agentes de ChxStudio (`{PROGRAM}`), que conduce a Codex y OpenCode. \
          Viene dentro del programa y solo necesita Python 3.11 o más nuevo: instálalo y vuelve a intentarlo \
          (o define {ENV} con la ruta de un servicio propio)."
     )
@@ -208,7 +208,7 @@ pub fn parse_major(text: &str) -> Option<u32> {
 /// What one turn needs, already decided by Rust.
 pub struct TurnRequest<'a> {
     pub provider: Provider,
-    /// The configured command: program and arguments, as in `.ai/chxchx-tech.toml`.
+    /// The configured command: program and arguments, as in `.ai/chxstudio.toml`.
     pub command: &'a [String],
     pub executable: &'a Path,
     pub cwd: &'a Path,

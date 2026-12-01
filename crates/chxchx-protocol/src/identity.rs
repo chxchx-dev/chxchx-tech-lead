@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_NAME: &str = "CHXCHX";
 pub const DEFAULT_TAGLINE: &str = "control plane local para proyectos con agentes de IA";
-/// The accent of the ChxChx brand, when the person has not picked another.
+/// The accent of the ChxStudio brand, when the person has not picked another.
 pub const DEFAULT_ACCENT: &str = "#00d9ff";
 /// Longest name that still reads on a phone once drawn in block letters.
 pub const MAX_NAME: usize = 12;
@@ -662,7 +662,7 @@ const fn theme(
 pub const WEB_THEMES: &[WebTheme] = &[
     theme(
         "chxchx",
-        "ChxChx Oscuro",
+        "ChxStudio Oscuro",
         true,
         [
             0x070B14, 0x0D1524, 0x121C2E, 0x1C2940, 0xE6EDF7, 0x8FA1BC, 0x22D3FF, 0x3DD68C,

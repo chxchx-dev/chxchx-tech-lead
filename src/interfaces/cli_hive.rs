@@ -1,4 +1,4 @@
-//! `chxchx-tech hive`: the board and decisions of Colmena from the terminal. Only calls the
+//! `chxstudio hive`: the board and decisions of Colmena from the terminal. Only calls the
 //! shared board rules; it holds no logic of its own.
 use crate::features::extensions;
 use crate::features::hive::{board, export, import_vyro, rag, store};

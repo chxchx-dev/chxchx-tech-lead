@@ -88,7 +88,7 @@ pub(crate) fn content_security_policy(host: &str) -> String {
 }
 
 const NOT_BUILT: &str = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">\
-<title>ChxChx</title><body style=\"font:16px system-ui;margin:2rem;max-width:34rem\">\
+<title>ChxStudio</title><body style=\"font:16px system-ui;margin:2rem;max-width:34rem\">\
 <h1>El nodo está en marcha</h1>\
 <p>Esta compilación no incluye la app web. Constrúyela con <code>scripts/build-remote.sh</code> \
 y vuelve a compilar el nodo (<code>cargo build --features node</code>).</p>\

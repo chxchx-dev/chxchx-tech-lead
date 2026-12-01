@@ -109,7 +109,7 @@ pub fn render(frame: &mut Frame<'_>, app: &mut App, area: Rect) {
     }
     lines.push(Line::default());
     lines.push(Line::from(Span::styled(
-        "¿Chat visual, editor o modelos locales? Abre ChxChx Studio: chxchx-studio .",
+        "¿Chat visual, editor o modelos locales? Abre ChxStudio: chxstudio .",
         faint(),
     )));
     frame.render_widget(

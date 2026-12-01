@@ -39,7 +39,7 @@ pub struct Setup {
     pub port: u16,
     /// The user's home directory.
     pub home: PathBuf,
-    /// `CHXCHX_TECH_HOME` when it is set, so the service sees the same state as the person.
+    /// `CHXSTUDIO_HOME` when it is set, so the service sees the same state as the person.
     pub tech_home: Option<PathBuf>,
     pub uid: Option<u32>,
 }
@@ -80,7 +80,7 @@ pub fn plan(setup: &Setup) -> Plan {
     match setup.platform {
         Platform::Linux => {
             let mut unit = format!(
-                "[Unit]\nDescription=ChxChx Tech Lead: nodo local (solo 127.0.0.1)\n\n[Service]\n\
+                "[Unit]\nDescription=ChxStudio Tech Lead: nodo local (solo 127.0.0.1)\n\n[Service]\n\
                  ExecStart={} node start --port {port}\nRestart=on-failure\nRestartSec=5\n\
                  NoNewPrivileges=true\n",
                 systemd_quote(&exe)
@@ -88,7 +88,7 @@ pub fn plan(setup: &Setup) -> Plan {
             if let Some(tech) = &setup.tech_home {
                 unit.push_str(&format!(
                     "Environment={}\n",
-                    systemd_quote(&format!("CHXCHX_TECH_HOME={}", tech.display()))
+                    systemd_quote(&format!("CHXSTUDIO_HOME={}", tech.display()))
                 ));
             }
             unit.push_str("\n[Install]\nWantedBy=default.target\n");
@@ -116,7 +116,7 @@ pub fn plan(setup: &Setup) -> Plan {
             let mut env = String::new();
             if let Some(tech) = &setup.tech_home {
                 env = format!(
-                    "  <key>EnvironmentVariables</key>\n  <dict>\n    <key>CHXCHX_TECH_HOME</key>\n    <string>{}</string>\n  </dict>\n",
+                    "  <key>EnvironmentVariables</key>\n  <dict>\n    <key>CHXSTUDIO_HOME</key>\n    <string>{}</string>\n  </dict>\n",
                     xml(&tech.display().to_string())
                 );
             }
@@ -309,7 +309,7 @@ pub fn parse_unit(contents: &str) -> Existing {
                 .and_then(|port| port.parse().ok());
         } else if let Some(rest) = line.strip_prefix("Environment=")
             && let Some((pair, _)) = unquote(rest)
-            && let Some(path) = pair.strip_prefix("CHXCHX_TECH_HOME=")
+            && let Some(path) = pair.strip_prefix("CHXSTUDIO_HOME=")
         {
             found.tech_home = Some(PathBuf::from(path));
         }
@@ -389,7 +389,7 @@ pub fn status(plan: &Plan) -> String {
 /// The setup of this machine and user.
 pub fn current_setup(port: u16) -> Result<Setup, String> {
     let exe = super::node_process::locate()
-        .ok_or("No encuentro el ejecutable `chxchx-tech` para el servicio.")?;
+        .ok_or("No encuentro el ejecutable `chxstudio` para el servicio.")?;
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)
@@ -399,7 +399,7 @@ pub fn current_setup(port: u16) -> Result<Setup, String> {
         exe,
         port,
         home,
-        tech_home: std::env::var_os("CHXCHX_TECH_HOME").map(PathBuf::from),
+        tech_home: crate::features::data_home::env_home().map(PathBuf::from),
         uid: current_uid(),
     })
 }
@@ -422,7 +422,7 @@ mod tests {
     #[test]
     fn an_installed_unit_gives_back_its_program_port_and_folder() {
         let mut setup = setup(Platform::Linux);
-        setup.exe = PathBuf::from("/opt/mi \"nodo\"/chxchx-tech");
+        setup.exe = PathBuf::from("/opt/mi \"nodo\"/chxstudio");
         setup.port = 50123;
         setup.tech_home = Some(PathBuf::from("/data/chx 100%"));
         let found = parse_unit(&plan(&setup).file.unwrap().1);
@@ -451,7 +451,7 @@ mod tests {
     fn setup(platform: Platform) -> Setup {
         Setup {
             platform,
-            exe: PathBuf::from("/opt/chx tech/chxchx-tech"),
+            exe: PathBuf::from("/opt/chx tech/chxstudio"),
             port: 47821,
             home: PathBuf::from("/home/ana"),
             tech_home: Some(PathBuf::from("/home/ana/.chx")),
@@ -464,9 +464,9 @@ mod tests {
         let plan = plan(&setup(Platform::Linux));
         let (path, unit) = plan.file.unwrap();
         assert!(path.ends_with("systemd/user/chxchx-node.service"));
-        assert!(unit.contains("ExecStart=\"/opt/chx tech/chxchx-tech\" node start --port 47821"));
+        assert!(unit.contains("ExecStart=\"/opt/chx tech/chxstudio\" node start --port 47821"));
         assert!(unit.contains("NoNewPrivileges=true"));
-        assert!(unit.contains("Environment=\"CHXCHX_TECH_HOME=/home/ana/.chx\""));
+        assert!(unit.contains("Environment=\"CHXSTUDIO_HOME=/home/ana/.chx\""));
         assert!(unit.contains("WantedBy=default.target"));
         assert!(
             plan.install

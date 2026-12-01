@@ -34,8 +34,7 @@ pub(crate) struct ProjectRegistrySnapshot {
 }
 
 pub(crate) fn read_project_registry_snapshot() -> Result<ProjectRegistrySnapshot, String> {
-    let home =
-        application_home().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())?;
+    let home = application_home().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())?;
     let path = home.join("projects.json");
     if fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
         return Err("projects.json es un enlace simbólico; no se leyó".to_owned());

@@ -3,7 +3,7 @@
 
 The private key (32 bytes as 64 hexadecimal digits) is read from the environment variable named by
 --key-env and never printed. The signature is written as hexadecimal next to the manifest as
-``<manifest>.sig``; the program (`chxchx-tech manager update`) verifies it before applying anything.
+``<manifest>.sig``; the program (`chxstudio manager update`) verifies it before applying anything.
 """
 
 from __future__ import annotations

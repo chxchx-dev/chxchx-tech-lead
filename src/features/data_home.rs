@@ -1,6 +1,6 @@
 //! Where this installation keeps its data (settings, identity, devices, jobs, backups…), chosen by
 //! the person. The choice is a tiny pointer file that always lives in the original folder, because
-//! the chosen folder cannot say where it is itself. `CHXCHX_TECH_HOME` still wins over it.
+//! the chosen folder cannot say where it is itself. `CHXSTUDIO_HOME` still wins over it.
 //!
 //! Changing it is a copy, never a move: the new folder is filled and checked first, the pointer is
 //! written last, and the original folder stays untouched as the way back. Going back is removing
@@ -30,12 +30,50 @@ pub struct Plan {
 
 /// The folder used when nothing was chosen.
 pub fn default_home() -> Option<PathBuf> {
-    std::env::home_dir().map(|home| home.join(".chxchx-tech-lead"))
+    let home = std::env::home_dir()?;
+    #[cfg(test)]
+    {
+        Some(home.join(".chxstudio")) // tests never move the real folder
+    }
+    #[cfg(not(test))]
+    {
+        static DEFAULT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+        Some(DEFAULT.get_or_init(|| resolve_default(&home)).clone())
+    }
 }
 
-/// True when `CHXCHX_TECH_HOME` decides the folder (it takes precedence over the pointer).
+/// The folder an earlier version used before the product was called ChxStudio.
+const LEGACY_FOLDER: &str = ".chxchx-tech-lead";
+
+/// `~/.chxstudio`. A folder left by an earlier version is moved there once (an instant rename on
+/// the same disk) and the old name becomes a link to it, so nothing that still points at the old
+/// path breaks. Where that cannot be done, the old folder keeps being used: data is never lost.
+pub fn resolve_default(home: &Path) -> PathBuf {
+    let new = home.join(".chxstudio");
+    let old = home.join(LEGACY_FOLDER);
+    if new.exists() || !old.is_dir() || old.is_symlink() {
+        return new;
+    }
+    #[cfg(unix)]
+    {
+        if fs::rename(&old, &new).is_ok() {
+            if std::os::unix::fs::symlink(&new, &old).is_err() {
+                // The link is a convenience; without it the data is still all in the new folder.
+            }
+            return new;
+        }
+    }
+    old
+}
+
+/// `CHXSTUDIO_HOME` (or `CHXCHX_TECH_HOME`, its name before ChxStudio) when either is set.
+pub fn env_home() -> Option<std::ffi::OsString> {
+    std::env::var_os("CHXSTUDIO_HOME").or_else(|| std::env::var_os("CHXCHX_TECH_HOME"))
+}
+
+/// True when `CHXSTUDIO_HOME` decides the folder (it takes precedence over the pointer).
 pub fn overridden_by_environment() -> bool {
-    std::env::var_os("CHXCHX_TECH_HOME").is_some()
+    env_home().is_some()
 }
 
 fn read_pointer(default: &Path) -> Option<PathBuf> {
@@ -121,7 +159,7 @@ pub fn preview_in(from: &Path, home: Option<&Path>, to_text: &str) -> Result<Pla
     }
     if to.parent().is_none() || Some(to.as_path()) == home {
         return Err(
-            "Elige una carpeta propia para ChxChx, no la raíz ni tu carpeta personal.".into(),
+            "Elige una carpeta propia para ChxStudio, no la raíz ni tu carpeta personal.".into(),
         );
     }
     let (from_real, to_real) = (
@@ -302,14 +340,14 @@ pub fn human(bytes: u64) -> String {
 pub fn blocked() -> Option<String> {
     if overridden_by_environment() {
         return Some(
-            "La variable CHXCHX_TECH_HOME define la carpeta y manda sobre este ajuste: quítala para elegirla aquí."
+            "La variable CHXSTUDIO_HOME define la carpeta y manda sobre este ajuste: quítala para elegirla aquí."
                 .into(),
         );
     }
     #[cfg(feature = "node")]
     if crate::integrations::node_link::endpoint().is_some() {
         return Some(
-            "El nodo está en marcha y escribe en la carpeta: detenlo antes (`chxchx-tech node stop`) y repite."
+            "El nodo está en marcha y escribe en la carpeta: detenlo antes (`chxstudio node stop`) y repite."
                 .into(),
         );
     }
@@ -326,7 +364,7 @@ pub fn describe() -> Vec<String> {
         .map_or("?".into(), |p| p.display().to_string());
     if overridden_by_environment() {
         lines.push(format!(
-            "Carpeta de datos: {shown} (la define CHXCHX_TECH_HOME)."
+            "Carpeta de datos: {shown} (la define CHXSTUDIO_HOME)."
         ));
     } else if let Some(default) = &default {
         match (pointed_in(default), chosen_in(default)) {
@@ -347,7 +385,7 @@ pub fn preview(to: &str) -> Result<Plan, String> {
         return Err(reason);
     }
     let from = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver la carpeta de ChxChx.")?;
+        .ok_or("No se pudo resolver la carpeta de ChxStudio.")?;
     preview_in(&from, std::env::home_dir().as_deref(), to)
 }
 
@@ -367,6 +405,43 @@ pub fn back() -> Result<Vec<String>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn scratch(name: &str) -> PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("chxstudio-home-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn the_folder_of_an_earlier_version_moves_to_the_new_name_and_keeps_its_old_path_working() {
+        let home = scratch("legacy");
+        fs::create_dir_all(home.join(LEGACY_FOLDER)).unwrap();
+        fs::write(home.join(LEGACY_FOLDER).join("jobs.json"), "{}").unwrap();
+        let resolved = resolve_default(&home);
+        assert_eq!(resolved, home.join(".chxstudio"));
+        assert!(resolved.join("jobs.json").is_file(), "the data came along");
+        #[cfg(unix)]
+        assert!(
+            home.join(LEGACY_FOLDER).join("jobs.json").is_file(),
+            "the old path still reaches it"
+        );
+        assert_eq!(
+            resolve_default(&home),
+            resolved,
+            "a second run changes nothing"
+        );
+        let _ = fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn a_fresh_install_just_uses_the_new_name_and_never_creates_the_old_one() {
+        let home = scratch("fresh");
+        assert_eq!(resolve_default(&home), home.join(".chxstudio"));
+        assert!(!home.join(LEGACY_FOLDER).exists());
+        let _ = fs::remove_dir_all(&home);
+    }
 
     fn sandbox(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("chxchx-data-{name}-{}", std::process::id()));

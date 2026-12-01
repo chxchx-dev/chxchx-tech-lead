@@ -90,8 +90,8 @@ Cargo.toml                     # paquete único; versión común tras el corte
 Cargo.lock
 src/
   lib.rs                      # API interna común del producto
-  main.rs                     # chxchx-tech: CLI, tui y studio
-  bin/chxchx-studio.rs         # launcher fino compatible, si se necesita
+  main.rs                     # chxstudio: CLI, tui y studio
+  bin/chxstudio-gui.rs         # launcher fino compatible, si se necesita
   app/                        # arranque, composición y catálogo de acciones
   features/                   # capacidades compartidas, no pantallas
     projects/                 # configuración, preparación y trust
@@ -138,8 +138,8 @@ la CLI imite un editor visual o a que TUI pinte ventanas.
 Dependencias gráficas opcionales por features Cargo: `cli`, `tui`, `studio`.
 Un build CLI sin Studio no debe requerir GPU, Qt ni bibliotecas de ventana;
 la edición completa habilita los tres modos de la misma versión. Mantener los
-comandos públicos `chxchx-tech`, `chxchx-tech tui` y `chxchx-tech studio open`;
-el launcher compatible `chxchx-studio` usa la misma biblioteca. Si Windows
+comandos públicos `chxstudio`, `chxstudio tui` y `chxstudio studio open`;
+el launcher compatible `chxstudio` usa la misma biblioteca. Si Windows
 necesita un ejecutable GUI sin consola, sigue siendo un launcher fino del mismo
 paquete. Cambiar de modo no fusiona procesos ni transfiere permisos implícitamente.
 
@@ -214,7 +214,7 @@ sandbox y el protocolo de aprobación real que soporte el proveedor.
   un adapter en `integrations/`. No crear un ciclo Rust → Python → Rust.
 - En QA, comparar resultados sobre fixtures o copias independientes. No ejecutar
   dos veces una mutación real para comparar implementaciones.
-- Conservar `.ai/chxchx-tech.toml`, registros, trust local, Markdown, catálogos y
+- Conservar `.ai/chxstudio.toml`, registros, trust local, Markdown, catálogos y
   bloques administrados. Inventariar también preferencias Qt/QSettings y rutas
   user-local antes de decidir qué importar al nuevo Studio.
 - No importar trust de forma más permisiva: si la semántica/hash cambia, invalidar
@@ -222,7 +222,7 @@ sandbox y el protocolo de aprobación real que soporte el proveedor.
 - Migración de formato solo con versión, preview, backup y rollback comprobado.
   Desconocer una versión debe producir un error accionable, nunca sobrescribirla.
 - Inicialmente separar binarios/canales de prueba para evitar colisiones de PATH.
-  El nombre público `chxchx-tech` cambia de dueño solo en un corte validado.
+  El nombre público `chxstudio` cambia de dueño solo en un corte validado.
 - Al cortar distribución, mover la fuente única de versión a Cargo y adaptar
   manifiestos/instaladores juntos. Hasta entonces sigue mandando `pyproject.toml`.
 

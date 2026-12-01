@@ -32,7 +32,7 @@ pub fn record(message: &str) -> Option<PathBuf> {
         .ok()?;
     writeln!(
         file,
-        "[{seconds}] chxchx-studio {}: {}",
+        "[{seconds}] chxstudio {}: {}",
         env!("CARGO_PKG_VERSION"),
         message.trim()
     )
@@ -54,7 +54,7 @@ mod tests {
     use super::*;
     use std::sync::Mutex;
 
-    // The tests change CHXCHX_TECH_HOME, which is process-wide.
+    // The tests change CHXSTUDIO_HOME, which is process-wide.
     static ENV: Mutex<()> = Mutex::new(());
 
     fn scratch(name: &str) -> PathBuf {
@@ -69,7 +69,7 @@ mod tests {
     fn a_failure_is_appended_under_the_application_home() {
         let _guard = ENV.lock().unwrap_or_else(|error| error.into_inner());
         let home = scratch("append");
-        unsafe { std::env::set_var("CHXCHX_TECH_HOME", &home) };
+        unsafe { std::env::set_var("CHXSTUDIO_HOME", &home) };
 
         let first = record("No se pudo abrir la ventana").expect("the log is written");
         record("segundo intento\n");
@@ -78,15 +78,15 @@ mod tests {
         let text = fs::read_to_string(&first).unwrap();
         assert_eq!(text.lines().count(), 2);
         assert!(text.contains("No se pudo abrir la ventana") && text.contains("segundo intento"));
-        assert!(text.lines().all(|line| line.contains("chxchx-studio ")));
-        unsafe { std::env::remove_var("CHXCHX_TECH_HOME") };
+        assert!(text.lines().all(|line| line.contains("chxstudio ")));
+        unsafe { std::env::remove_var("CHXSTUDIO_HOME") };
     }
 
     #[test]
     fn a_log_past_the_limit_starts_again() {
         let _guard = ENV.lock().unwrap_or_else(|error| error.into_inner());
         let home = scratch("rotate");
-        unsafe { std::env::set_var("CHXCHX_TECH_HOME", &home) };
+        unsafe { std::env::set_var("CHXSTUDIO_HOME", &home) };
         let path = log_path().unwrap();
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, vec![b'x'; (MAX_BYTES + 1) as usize]).unwrap();
@@ -95,6 +95,6 @@ mod tests {
 
         let text = fs::read_to_string(&path).unwrap();
         assert!(text.len() < 200 && text.contains("nuevo"));
-        unsafe { std::env::remove_var("CHXCHX_TECH_HOME") };
+        unsafe { std::env::remove_var("CHXSTUDIO_HOME") };
     }
 }

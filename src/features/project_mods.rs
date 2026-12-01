@@ -186,7 +186,7 @@ fn plan_apply(plan: &mut ModsPlan, names: Option<&[String]>) -> Result<(), Strin
     }
     if !conflicts.is_empty() {
         plan.blocked_reason = Some(format!(
-            "existen archivos que no administra ChxChx y no se sobrescribirán: {}",
+            "existen archivos que no administra ChxStudio y no se sobrescribirán: {}",
             conflicts.join(", ")
         ));
     }
@@ -203,7 +203,7 @@ fn plan_remove(plan: &mut ModsPlan, names: &[String]) -> Result<(), String> {
             };
             if !String::from_utf8_lossy(&before).contains(&marker(&module.name)) {
                 plan.blocked_reason = Some(format!(
-                    "{relative} no está administrado por ChxChx; no se eliminará"
+                    "{relative} no está administrado por ChxStudio; no se eliminará"
                 ));
                 return Ok(());
             }

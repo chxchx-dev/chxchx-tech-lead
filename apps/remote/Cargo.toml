@@ -3,7 +3,7 @@ name = "chxchx-remote"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "ChxChx remote client: the PWA the node serves to the person's own devices (ADR 0017)"
+description = "ChxStudio remote client: the PWA the node serves to the person's own devices (ADR 0017)"
 
 # WebAssembly only. Built with `scripts/build-remote.sh` (see its header); it is a workspace
 # member but not a default one, so plain `cargo test` and `cargo clippy` leave it alone. Its

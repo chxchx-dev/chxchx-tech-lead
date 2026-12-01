@@ -118,7 +118,7 @@ mod tests {
         assert!(JobId::parse("a".repeat(65)).is_err());
         assert!(JobId::parse("../x").is_err());
 
-        assert!(ProjectId::parse("chxchx-tech-lead").is_ok());
+        assert!(ProjectId::parse("chxstudio").is_ok());
         assert!(ProjectId::parse("web.app").is_ok());
         for bad in ["a/b", "a\\b", "a b", "ñ", ""] {
             assert!(ProjectId::parse(bad).is_err(), "{bad:?} must be rejected");

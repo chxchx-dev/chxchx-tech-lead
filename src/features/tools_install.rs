@@ -1,4 +1,4 @@
-//! `tools install`: installs the two tools ChxChx's memory and code integrations rely on —
+//! `tools install`: installs the two tools ChxStudio's memory and code integrations rely on —
 //! Basic Memory and Serena — as `uv` tools, the way the installers always did.
 //!
 //! Without a release bundle, an existing tool is left alone. With `--bundle`, the pinned offline

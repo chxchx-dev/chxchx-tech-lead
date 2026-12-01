@@ -39,7 +39,7 @@ fn render_header(frame: &mut Frame<'_>, app: &mut App, area: Rect) {
     };
     let left = Line::from(vec![
         Span::styled(" ◆ ", Style::new().fg(CYAN).bold()),
-        Span::styled("ChxChx", Style::new().fg(TEXT).bold()),
+        Span::styled("ChxStudio", Style::new().fg(TEXT).bold()),
         Span::styled("  ·  ", faint()),
         Span::styled(project.name.clone(), text()),
     ]);

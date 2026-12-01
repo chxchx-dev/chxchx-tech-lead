@@ -41,6 +41,7 @@ pub mod features {
     pub mod project_changes;
     pub mod project_config;
     pub mod project_config_migrations;
+    pub mod project_config_path;
     pub mod project_config_template;
     pub mod project_detection;
     pub mod project_files;

@@ -1,7 +1,7 @@
 # Conectores MCP: dale manos a tus agentes en tus apps
 
 Esta guía explica cómo conectar a Claude Code, Codex y OpenCode con **Excel, Power BI, Word, Google Sheets,
-PostgreSQL, SQLite** o con cualquier otro servidor MCP, desde ChxChx Studio, el TUI o la terminal.
+PostgreSQL, SQLite** o con cualquier otro servidor MCP, desde ChxStudio, el TUI o la terminal.
 
 ## 1. Qué es y para qué sirve
 
@@ -9,7 +9,7 @@ PostgreSQL, SQLite** o con cualquier otro servidor MCP, desde ChxChx Studio, el 
 servidor MCP que sabe trabajar con una app o un tipo de dato: con el de Excel tu agente puede leer y editar un `.xlsx`; con el
 de PostgreSQL, consultar una base; con el de Power BI, modelar medidas DAX.
 
-ChxChx no es el servidor ni el agente: es quien **lo deja configurado bien**, en el proyecto y para cada agente, enseñándote
+ChxStudio no es el servidor ni el agente: es quien **lo deja configurado bien**, en el proyecto y para cada agente, enseñándote
 primero exactamente qué va a escribir y sin guardar nunca una clave.
 
 ## 2. Antes de empezar
@@ -17,7 +17,7 @@ primero exactamente qué va a escribir y sin guardar nunca una clave.
 | Necesitas | Para qué | Cómo comprobarlo |
 |---|---|---|
 | Un agente instalado (Claude Code, Codex u OpenCode) | Es quien usará el conector | Studio → panel *Agentes* |
-| Un proyecto abierto y preparado | Los conectores se guardan en el proyecto | `chxchx-tech status .` |
+| Un proyecto abierto y preparado | Los conectores se guardan en el proyecto | `chxstudio status .` |
 | `npx` (viene con [Node.js](https://nodejs.org)) | Excel y Power BI | `npx --version` |
 | `uvx` (viene con [uv](https://docs.astral.sh/uv/)) | Word, Google Sheets, PostgreSQL y SQLite | `uvx --version` |
 
@@ -37,16 +37,16 @@ no podrá iniciar el servidor hasta que lo instales.
 Para quitarlo, la misma tarjeta muestra **Quitar** cuando ya está configurado.
 
 ### En el TUI
-`chxchx-tech tui .` → página **6 Conectar**. Elige el conector con ↑↓, `Intro` abre la vista previa y `y` la aplica. Si
+`chxstudio tui .` → página **6 Conectar**. Elige el conector con ↑↓, `Intro` abre la vista previa y `y` la aplica. Si
 falta un valor te lo pide en un cuadro. `Esc` cancela sin cambiar nada.
 
 ### En la terminal
 ```bash
-chxchx-tech connectors list                      # qué hay y dónde está configurado
-chxchx-tech connectors add excel word            # vista previa (no escribe)
-chxchx-tech connectors add excel word --show     # …con el contenido exacto de cada archivo
-chxchx-tech connectors add excel word --apply    # lo escribe, con respaldo
-chxchx-tech connectors remove excel --apply      # lo quita (solo lo que añadió ChxChx)
+chxstudio connectors list                      # qué hay y dónde está configurado
+chxstudio connectors add excel word            # vista previa (no escribe)
+chxstudio connectors add excel word --show     # …con el contenido exacto de cada archivo
+chxstudio connectors add excel word --apply    # lo escribe, con respaldo
+chxstudio connectors remove excel --apply      # lo quita (solo lo que añadió ChxStudio)
 ```
 `conn` es el atajo de `connectors`. Con `--client claude|codex|opencode|all` eliges en qué agentes; sin él se usan los que
 tienes instalados o que ya tienen su archivo en el proyecto. `--path RUTA` apunta a otro proyecto.
@@ -103,7 +103,7 @@ tienes instalados o que ya tienen su archivo en el proyecto. `--path RUTA` apunt
 
 ## 5. Claves y variables de entorno
 
-Un conector que necesita una clave (`DATABASE_URI`, `SERVICE_ACCOUNT_PATH`) **no la recibe de ChxChx**. En el archivo del agente
+Un conector que necesita una clave (`DATABASE_URI`, `SERVICE_ACCOUNT_PATH`) **no la recibe de ChxStudio**. En el archivo del agente
 solo queda el *nombre* de la variable, y el agente la lee de tu entorno al iniciar el servidor:
 
 | Agente | Cómo queda escrito | Archivo |
@@ -124,7 +124,7 @@ $env:DATABASE_URI = 'postgresql://usuario:clave@host:5432/base'
 ```
 
 Si abres Studio desde el menú del sistema, hereda el entorno de tu sesión de usuario (no el de una terminal que abriste después):
-define la variable de forma permanente o abre Studio con `chxchx-tech studio .` desde la terminal donde la definiste.
+define la variable de forma permanente o abre Studio con `chxstudio studio .` desde la terminal donde la definiste.
 La vista previa te avisa cuando una variable obligatoria no está definida.
 
 ## 6. Qué archivos se tocan
@@ -145,8 +145,8 @@ La vista previa te avisa cuando una variable obligatoria no está definida.
 
 - **Siempre ves antes de cambiar.** Nada se escribe sin vista previa y confirmación (`--apply`, botón *Aplicar* o `y`).
 - **Respaldo de lo que existía.** Antes de modificar un archivo se guarda una copia en
-  `~/.chxchx-tech-lead/backups-mcp/<proyecto>/<fecha>/`. Se guarda fuera del proyecto a propósito.
-- **Quitar es seguro.** `remove` solo borra lo que coincide con lo que escribió ChxChx; lo que editaste tú se respeta.
+  `~/.chxstudio/backups-mcp/<proyecto>/<fecha>/`. Se guarda fuera del proyecto a propósito.
+- **Quitar es seguro.** `remove` solo borra lo que coincide con lo que escribió ChxStudio; lo que editaste tú se respeta.
 - **Los servidores corren en tu equipo con tus permisos** cuando el agente los inicia. Un servidor MCP puede leer y escribir lo que
   su app permita: elige conectores de origen conocido, mira el comando y trata su contenido como código de terceros.
 - **El origen se indica**: *oficial* (de quien hace la app), *comunidad* (proyecto independiente) o *referencia* (ejemplo del propio MCP).
@@ -155,10 +155,10 @@ La vista previa te avisa cuando una variable obligatoria no está definida.
 ## 8. Quitar y deshacer
 
 ```bash
-chxchx-tech connectors remove excel --apply     # lo quita de los agentes elegidos
+chxstudio connectors remove excel --apply     # lo quita de los agentes elegidos
 ```
 En Studio y en el TUI, el mismo botón/tecla pasa a *Quitar* cuando el conector está configurado. Si quieres volver a un archivo
-tal como estaba, está en la carpeta de respaldo de la sección 7. (`chxchx-tech rollback` **no** los restaura: rehace los archivos
+tal como estaba, está en la carpeta de respaldo de la sección 7. (`chxstudio rollback` **no** los restaura: rehace los archivos
 de preparación del proyecto, no los de MCP.)
 
 ## 9. Un servidor MCP propio
@@ -166,7 +166,7 @@ de preparación del proyecto, no los de MCP.)
 Para uno que no está en el catálogo:
 
 ```bash
-chxchx-tech connectors custom mi-api --command npx --arg -y --arg mi-paquete --env MI_TOKEN --apply
+chxstudio connectors custom mi-api --command npx --arg -y --arg mi-paquete --env MI_TOKEN --apply
 ```
 - `--command` es el programa y cada `--arg` un argumento (repítelo). `--env NOMBRE` declara una variable que el servidor lee de tu entorno.
 - El nombre admite letras, números, `-` y `_`. En Studio está la tarjeta **Servidor MCP propio** con los mismos campos
@@ -176,15 +176,15 @@ chxchx-tech connectors custom mi-api --command npx --arg -y --arg mi-paquete --e
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| La tarjeta marca `✗ npx` o `✗ uvx` | Falta el programa | Instala [Node.js](https://nodejs.org) o [uv](https://docs.astral.sh/uv/) y reabre ChxChx |
+| La tarjeta marca `✗ npx` o `✗ uvx` | Falta el programa | Instala [Node.js](https://nodejs.org) o [uv](https://docs.astral.sh/uv/) y reabre ChxStudio |
 | El agente no ve el servidor | Aún no recargó su configuración | Cierra y vuelve a abrir el agente o inicia una sesión nueva. Puedes comprobar con `claude mcp list` u `opencode mcp list` |
 | El servidor falla al arrancar con un error de variable | No definiste la variable de entorno | Defínela (sección 5) y reabre el agente desde la misma sesión |
-| «ya existe con otra configuración» | Hay un servidor con ese nombre que no escribió ChxChx | Revísalo en el archivo; bórralo a mano si quieres que ChxChx lo reemplace |
-| «no es JSON válido; no se modifica» | El archivo tiene un error de sintaxis | Corrígelo y repite; ChxChx no toca archivos rotos |
+| «ya existe con otra configuración» | Hay un servidor con ese nombre que no escribió ChxStudio | Revísalo en el archivo; bórralo a mano si quieres que ChxStudio lo reemplace |
+| «no es JSON válido; no se modifica» | El archivo tiene un error de sintaxis | Corrígelo y repite; ChxStudio no toca archivos rotos |
 | «No hay agentes donde configurar» | No hay ninguno instalado ni con archivo en el proyecto | Instala uno o elige `--client claude\|codex\|opencode` |
 | Con Codex no aparece | Codex solo carga `.codex/config.toml` de proyectos de confianza (comprobado) | Marca el proyecto como de confianza en Codex |
 | Claude Code no usa el servidor | Pide aprobar los servidores de `.mcp.json` la primera vez (comprobado) | Apruébalo al abrir el proyecto, o `claude mcp reset-project-choices` |
-| `opencode mcp list` no lo muestra | Probado con OpenCode 2.2.6: ni siquiera lista lo que escribe su propio `mcp add` en el proyecto | Comprueba abriendo OpenCode en el proyecto; ChxChx conserva el estilo (`mcp.<nombre>` o `mcp.servers.<nombre>`) del archivo |
+| `opencode mcp list` no lo muestra | Probado con OpenCode 2.2.6: ni siquiera lista lo que escribe su propio `mcp add` en el proyecto | Comprueba abriendo OpenCode en el proyecto; ChxStudio conserva el estilo (`mcp.<nombre>` o `mcp.servers.<nombre>`) del archivo |
 | Un conector de la comunidad dejó de funcionar | El paquete cambió de nombre o argumentos | Compara con el repositorio de la ficha y actualiza el archivo; avísanos para corregir el catálogo |
 
 ## 11. Preguntas frecuentes

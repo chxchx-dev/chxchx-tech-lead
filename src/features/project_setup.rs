@@ -96,13 +96,13 @@ pub fn plan_project_init(path: &Path, minimal: bool) -> Result<ProjectInitPlan, 
             &overview.workspace,
         ) {
             Ok(Some(contents)) => {
-                let relative = ".ai/chxchx-tech.toml";
+                let relative = crate::features::project_config_path::relative(&root);
                 match plan_file_change(&root, relative, contents.into_bytes()) {
                     Ok(Some(change)) => {
                         let action = if overview.workspace.config_version == Some(1) {
-                            "migrar .ai/chxchx-tech.toml de v1 a v2"
+                            "migrar .ai/chxstudio.toml de v1 a v2"
                         } else {
-                            "crear .ai/chxchx-tech.toml"
+                            "crear .ai/chxstudio.toml"
                         };
                         actions.push(action.to_owned());
                         files.push(change);

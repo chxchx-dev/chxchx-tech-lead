@@ -1,4 +1,4 @@
-//! End to end inside Studio: a real project, the real integration code and a fake `chxchx-tech`
+//! End to end inside Studio: a real project, the real integration code and a fake `chxstudio`
 //! that speaks the same JSON protocols as the Python CLI. Each step does what a person does
 //! (type, press Enter, click a button) and reads back what the screen would show.
 use super::update as updater;

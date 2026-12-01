@@ -128,10 +128,10 @@ fn command_builder(
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                "$mcpArgs = @(ConvertFrom-Json -InputObject $env:CHXCHX_MCP_ARGS); & $env:CHXCHX_MCP_SCRIPT @mcpArgs; exit $LASTEXITCODE",
+                "$mcpArgs = @(ConvertFrom-Json -InputObject $env:CHXSTUDIO_MCP_ARGS); & $env:CHXSTUDIO_MCP_SCRIPT @mcpArgs; exit $LASTEXITCODE",
             ])
-            .env("CHXCHX_MCP_SCRIPT", resolved)
-            .env("CHXCHX_MCP_ARGS", arguments)
+            .env("CHXSTUDIO_MCP_SCRIPT", resolved)
+            .env("CHXSTUDIO_MCP_ARGS", arguments)
             .env("PATH", super::executable_search::agent_path())
             .current_dir(cwd);
         return Ok(process);

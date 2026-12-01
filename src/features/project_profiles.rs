@@ -114,7 +114,7 @@ fn string_array(value: Option<&toml::Value>) -> Vec<String> {
 }
 
 pub fn application_home() -> Option<PathBuf> {
-    if let Some(value) = std::env::var_os("CHXCHX_TECH_HOME") {
+    if let Some(value) = crate::features::data_home::env_home() {
         let path = PathBuf::from(value);
         if path == Path::new("~") {
             return std::env::home_dir();

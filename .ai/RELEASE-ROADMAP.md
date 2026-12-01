@@ -87,7 +87,7 @@ interfaces presentan el mismo plan, progreso, errores y resultado.
 4. Respaldar datos que requieran migración y probar precondiciones. El cambio de
    versión no amplía trust, permisos ni alcance de archivos/red.
 5. Instalar en carpeta versionada, validar versión/arranque y cambiar solo
-   launchers/archivos administrados por ChxChx cuando el paquete esté listo.
+   launchers/archivos administrados por ChxStudio cuando el paquete esté listo.
 6. Conservar versión anterior y recuperación documentada. Ante un fallo,
    restaurar launcher y, si corresponde, la copia de datos previa a la migración.
 7. Registrar resultado sin secretos. No modificar proyectos, configuración de
@@ -102,9 +102,9 @@ automáticamente para forzar un cambio de runtime.
 ## 5. Migración del instalador Windows a MSI
 
 La entrega objetivo es un MSI por usuario, sin elevación, bajo
-`%LOCALAPPDATA%\Programs\ChxChxStudio\stable-X.Y.Z`. Se usará WiX Toolset
+`%LOCALAPPDATA%\Programs\ChxStudio\stable-X.Y.Z`. Se usará WiX Toolset
 5.0.2, fijado en CI. El MSI incluirá los ejecutables Rust y un runtime Python
-3.11 privado con los paquetes del ayudante. Instalar ChxChx no necesitará
+3.11 privado con los paquetes del ayudante. Instalar ChxStudio no necesitará
 descargar Python ni elevar permisos; la instalación de Basic Memory y Serena
 sí descarga sus herramientas Python mediante `uv`.
 

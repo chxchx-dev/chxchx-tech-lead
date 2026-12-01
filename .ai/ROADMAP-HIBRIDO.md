@@ -19,7 +19,7 @@ de su superficie.
 
 | Pregunta del documento (§13) | Respuesta en el repo hoy |
 |---|---|
-| ¿Qué UI usa? | **Iced 0.14**, nativa, sin WebView (ADR 0016). Un solo crate `chxchx-tech` con features `cli`, `tui`, `studio`. |
+| ¿Qué UI usa? | **Iced 0.14**, nativa, sin WebView (ADR 0016). Un solo crate `chxstudio` con features `cli`, `tui`, `studio`. |
 | ¿Qué hacen los servicios Python? | Uno solo: `services/agent-adapter/` conduce Codex y OpenCode en vivo. Usa solo la biblioteca estándar y tiene el contrato `chxchx.agent-adapter` v1. Se lanza **por turno** y no es un demonio. Claude corre nativo en Rust. |
 | ¿Dónde se guarda el estado? | Archivos JSON/JSONL por proyecto (`.ai/chat-state`, diario, `cache/errors.jsonl`, registro de proyectos, `studio-preferences.json`) con escritura atómica y redacción de secretos. **No hay base de datos.** |
 | ¿GPU, procesos largos, modelos locales? | Turnos de agentes (largos), instalación de modelos de Ollama (`local_models.rs`) y procesos del workspace. La GPU se detecta para recomendar modelos, no se gestiona. |
@@ -53,7 +53,7 @@ Hallazgos que cambian el diseño:
 | SQLite para la cola | **Diario JSONL más instantánea atómica** detrás de un trait `JobStore`, como `error_cache` y `chat_state`. SQLite se revisa en H7 si llega el multi-nodo. | `rusqlite` con `bundled` añade compilación C a los tres instaladores. Un nodo con un usuario no lo necesita. |
 | TLS propio y relay futuro | **TLS de Tailscale** (`tailscale serve` da `https://<pc>.<tailnet>.ts.net` con certificado válido). El nodo escucha en loopback y nunca en `0.0.0.0`. | La PWA exige HTTPS para el service worker, y así no metemos OpenSSL ni gestionamos certificados. |
 | Supervisor de servicios Python persistentes | **No hace falta todavía.** El servicio Python ya es por turno; el nodo lo lanza, lo limita y lo cancela como hoy. | No hay servicios Python de larga vida. |
-| Manager como pieza nueva | **Consolidar lo existente** bajo `chxchx-tech manager status\|plan\|apply`, con el patrón preview → apply de siempre. | Reutiliza código probado y mantiene las reglas de `AGENTS.md`. |
+| Manager como pieza nueva | **Consolidar lo existente** bajo `chxstudio manager status\|plan\|apply`, con el patrón preview → apply de siempre. | Reutiliza código probado y mantiene las reglas de `AGENTS.md`. |
 | Red de nodos y colaboración (Fase 7) | **Fuera de este plan.** Requiere un ADR propio. | `AGENTS.md` dice: «No conviertas el proyecto en un framework de agentes». El multi-nodo lo acerca a eso. |
 
 ## 4. Arquitectura objetivo
@@ -63,7 +63,7 @@ Hallazgos que cambian el diseño:
             │ HTTPS (tailscale serve)      │ loopback          │ loopback
             └──────────────┬───────────────┴───────────────────┘
                            ▼
-                 chxchx-tech node  (feature `node`: axum + tokio)
+                 chxstudio node  (feature `node`: axum + tokio)
                  ├─ auth: dispositivos vinculados, roles, auditoría
                  ├─ API v1 + eventos (WebSocket / SSE)      ← tipos de chxchx-protocol
                  ├─ JobRunner + JobStore (JSONL)            ← un dueño por proyecto
@@ -112,7 +112,7 @@ y CI en los tres sistemas. Tamaños relativos: S ≈ 1 PR, M ≈ 2–3 PRs, L �
   `JobSpec` con campos o tipos desconocidos se rechaza, y `AccessMode::capped` aplica el tope
   remoto.
 - [x] `features/jobs`: `JobStore` (instantánea `jobs.json` atómica + `journal.jsonl` en
-  `<CHXCHX_TECH_HOME>/jobs`, carpeta `0700`, compacta al abrir y cada 1.000 cambios, guarda los
+  `<CHXSTUDIO_HOME>/jobs`, carpeta `0700`, compacta al abrir y cada 1.000 cambios, guarda los
   200 trabajos terminados más recientes y hasta 20.000 eventos por trabajo, con redacción de
   secretos) y `JobRunner` (hilos con límite de concurrencia, cancelación cooperativa, clave de
   idempotencia, captura de pánicos y suscriptores en vivo). Un solo dueño por almacén
@@ -124,7 +124,7 @@ y CI en los tres sistemas. Tamaños relativos: S ≈ 1 PR, M ≈ 2–3 PRs, L �
   alias se resuelve en el registro, se exige trust y el agente instalado, y el nivel se recorta
   al tope del executor. El historial va a `.ai/chat-state` como en Studio, y los permisos y
   preguntas sin nadie que responda se rechazan y se anotan.
-- [x] `chxchx-tech jobs run|list|show`. **`cancel` pasa a H2**: sin nodo, un trabajo en curso
+- [x] `chxstudio jobs run|list|show`. **`cancel` pasa a H2**: sin nodo, un trabajo en curso
   pertenece al proceso de `jobs run` y otro proceso no tiene cómo pedirle que pare.
 
 **Salida:** un turno lanzado desde el CLI sin Studio termina, se consulta por `job_id` y, si se
@@ -134,7 +134,7 @@ Linux con el binario real, un `codex` y un servicio de agentes falsos (turno com
 
 ### H2 — Nodo local · M
 
-- [x] `chxchx-tech node start|status|stop` (feature `node`, desde 2026-11-21 en el build por defecto y en los paquetes de release; entonces estaba fuera: `axum`
+- [x] `chxstudio node start|status|stop` (feature `node`, desde 2026-11-21 en el build por defecto y en los paquetes de release; entonces estaba fuera: `axum`
   0.8.9, `tokio` 1.54.1, `tower` 0.5.3 y `getrandom` 0.3.4, todos con versión exacta). Escucha
   solo en `127.0.0.1` y rechaza un `Host` u `Origin` ajeno (páginas web y DNS rebinding).
 - [x] Token local de 256 bits en un archivo `0600` dentro de una carpeta `0700`, comparado en
@@ -169,7 +169,7 @@ recupera el estado y el resultado.
 ### H3 — Acceso remoto seguro · M · requiere revisión de seguridad
 
 - [x] Integración con Tailscale en `integrations/tailscale.rs` mediante la CLI oficial y
-  `chxchx-tech node remote status|enable|disable` (vista previa y `--apply`; `disable` deshace).
+  `chxstudio node remote status|enable|disable` (vista previa y `--apply`; `disable` deshace).
   Detecta si está instalado y conectado; nunca ejecuta `funnel`, rechaza un puerto con Funnel o
   que ya sirva otra cosa y no toca el firewall. El `Host` de la tailnet solo se acepta si
   `node/remote.json` lo dice y es un `*.ts.net`.
@@ -247,7 +247,7 @@ socket con el token como subprotocolo, el service worker y «Añadir a pantalla 
   corta nada. Quedan locales: imágenes, resumen de sesión perdida, memorias recuperadas, reglas
   aprobadas, comando de agente personalizado y reintentos ocultos. Si el nodo falla, el turno corre
   local.
-- [x] Servicio **de usuario** opcional: `chxchx-tech node service install|status|uninstall`
+- [x] Servicio **de usuario** opcional: `chxstudio node service install|status|uninstall`
   (vista previa por defecto, `--apply` para cambiar; copia `.bak` si el archivo difería; idempotente).
   **Verificado en Linux** de verdad (`systemd --user`: instala, arranca, responde, reinstala sin
   cambios, desinstala). **Sin verificar** el LaunchAgent de macOS ni la tarea programada de Windows
@@ -262,7 +262,7 @@ simulado. **No se ha hecho con la ventana real ni un teléfono.***
 
 ### H6 — Manager: instalar, vigilar y reparar · L · puede ir en paralelo desde H2
 
-- [x] `chxchx-tech manager status|plan|apply [--dry-run]`: inventario y plan (agentes, Python,
+- [x] `chxstudio manager status|plan|apply [--dry-run]`: inventario y plan (agentes, Python,
   servicio de agentes, nodo, Tailscale, memoria y disco), puro y probado. No integra `doctor`
   (es por proyecto) ni `tools install`; los modelos locales siguen en `local-models`.
 - [x] Servicio de agentes: viaja dentro del programa y se desempaqueta solo (sin `uv sync`).
@@ -364,5 +364,5 @@ en la PC.
 2. `build`: workspace Cargo y `crates/chxchx-protocol` sin cambios de comportamiento, más la
    comprobación WASM en CI.
 3. `feat(jobs)`: `JobStore` y `JobRunner` con pruebas de reinicio e idempotencia.
-4. `feat(jobs)`: el turno de agente como trabajo y `chxchx-tech jobs`.
+4. `feat(jobs)`: el turno de agente como trabajo y `chxstudio jobs`.
 5. `feat(node)`: servidor en loopback con health, jobs y eventos.

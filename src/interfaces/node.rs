@@ -1,4 +1,4 @@
-//! `chxchx-tech node`: the local node (ADR 0017, H2). It owns this user's jobs and serves the API
+//! `chxstudio node`: the local node (ADR 0017, H2). It owns this user's jobs and serves the API
 //! on `127.0.0.1` only. Stopping it (Ctrl+C or `node stop`) cancels what is still running and
 //! waits a moment for it, so nothing is left half done without a record.
 
@@ -33,11 +33,11 @@ use tokio::sync::Notify;
 
 pub const DEFAULT_PORT: u16 = 47_821;
 pub fn run(port: u16) -> Result<(), String> {
-    let dir = node_state::dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let dir = node_state::dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     node_state::create_private_dir(&dir)?;
-    let jobs_dir = jobs::default_dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let jobs_dir = jobs::default_dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     let store = JobStore::open(&jobs_dir).map_err(|error| {
-        format!("{error}. Si ya hay un nodo en marcha: `chxchx-tech node status`")
+        format!("{error}. Si ya hay un nodo en marcha: `chxstudio node status`")
     })?;
     for warning in &store.warnings {
         eprintln!("Aviso: {warning}");
@@ -98,7 +98,7 @@ pub(crate) async fn serve(
         },
     )?;
     println!(
-        "Nodo en http://127.0.0.1:{port} (solo este equipo). Ctrl+C o `chxchx-tech node stop` para pararlo."
+        "Nodo en http://127.0.0.1:{port} (solo este equipo). Ctrl+C o `chxstudio node stop` para pararlo."
     );
     let stop = Arc::new(Notify::new());
     node_state::append_log(dir, &format!("nodo iniciado en 127.0.0.1:{port}"));

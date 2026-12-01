@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chxchx-agent-adapter"
 version = "0.1.0"
-description = "Live driver service for Codex and OpenCode, spoken to by ChxChx's Rust product over JSON lines."
+description = "Live driver service for Codex and OpenCode, spoken to by ChxStudio's Rust product over JSON lines."
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "ChxChx" }]
+authors = [{ name = "ChxStudio" }]
 dependencies = []
 
 [project.scripts]

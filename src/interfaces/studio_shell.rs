@@ -174,7 +174,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
         }
         Event::About => {
             state.message = format!(
-                "ChxChx Studio {} · interfaz nativa en Rust (Iced), sin navegador embebido.",
+                "ChxStudio {} · interfaz nativa en Rust (Iced), sin navegador embebido.",
                 env!("CARGO_PKG_VERSION")
             );
         }

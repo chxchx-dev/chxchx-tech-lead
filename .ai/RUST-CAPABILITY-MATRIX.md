@@ -42,8 +42,8 @@
 
 ### Datos globales del CLI/TUI legado
 
-`core/paths.py` fija `$CHXCHX_TECH_HOME` (expandido y canonicalizado) como
-override; el default es `~/.chxchx-tech-lead/`. Allí se encuentran:
+`core/paths.py` fija `$CHXSTUDIO_HOME` (expandido y canonicalizado) como
+override; el default es `~/.chxstudio/`. Allí se encuentran:
 
 | Ruta relativa | Uso / lector escritor principal |
 | --- | --- |
@@ -62,7 +62,7 @@ formato o la ubicación deban cambiar durante el port.
 
 ### Datos locales por proyecto
 
-- `.ai/chxchx-tech.toml`: configuración de workspace y comandos.
+- `.ai/chxstudio.toml`: configuración de workspace y comandos.
 - `.ai/memory/PROJECT_MEMORY.md`, `.ai/history/SESSIONS.md` y otros documentos
   de contexto: memoria explícita e historial.
 - `.ai/chat-handoffs/` y `.ai/chat-attachments/`: handoffs temporales y copias
@@ -84,16 +84,16 @@ entorno del proveedor: Codex usa `CODEX_HOME` o `~/.codex`; Claude usa
 `CLAUDE_CONFIG_DIR` o `~/.claude`; OpenCode usa `XDG_CONFIG_HOME/opencode` y
 `XDG_CACHE_HOME/opencode/models.json` (con defaults `~/.config` y `~/.cache`);
 Ollama usa `~/.ollama/models`. No importar sus tokens, bases de datos ni cachés
-como datos propios de ChxChx.
+como datos propios de ChxStudio.
 
 Rutas de instalación legado observadas en sus adapters/actualizador: Windows
-`%LOCALAPPDATA%/Programs/ChxChxStudio`, macOS `~/Applications`, Linux
-`~/.local/opt/chxchx-studio` y launcher en `~/.local/bin`. Son destinos de
+`%LOCALAPPDATA%/Programs/ChxStudio`, macOS `~/Applications`, Linux
+`~/.local/opt/chxstudio` y launcher en `~/.local/bin`. Son destinos de
 instalación, no almacenamiento de proyecto; R7 debe conservar rollback/canales.
 
 ### QSettings del Studio Qt legado
 
-La identidad declarada es organización `ChxChx`, aplicación `ChxChx Studio`
+La identidad declarada es organización `ChxStudio`, aplicación `ChxStudio`
 (`native/src/main.cpp`). Qt resuelve el archivo/registro por plataforma. Claves
 encontradas mediante búsqueda de todas las llamadas `QSettings`:
 

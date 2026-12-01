@@ -162,7 +162,7 @@ fn status(path: &std::path::Path, as_json: bool) -> Result<(), String> {
             model.summary,
         );
     }
-    println!("\nPrevisualiza con `chxchx-tech local-models setup MODELO --dry-run`.");
+    println!("\nPrevisualiza con `chxstudio local-models setup MODELO --dry-run`.");
     Ok(())
 }
 

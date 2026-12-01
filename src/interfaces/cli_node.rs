@@ -1,4 +1,4 @@
-//! `chxchx-tech node start|status|stop`.
+//! `chxstudio node start|status|stop`.
 #[path = "cli_node_qr.rs"]
 mod qr;
 #[path = "cli_node_remote.rs"]
@@ -157,9 +157,9 @@ fn pair(role: Role) -> Result<(), String> {
             }
             println!("{address}");
         }
-        None => println!(
-            "El acceso desde fuera aún no está activado: `chxchx-tech node remote enable`."
-        ),
+        None => {
+            println!("El acceso desde fuera aún no está activado: `chxstudio node remote enable`.")
+        }
     }
     Ok(())
 }
@@ -172,7 +172,7 @@ fn devices(json: bool) -> Result<(), String> {
     }
     let list: Vec<Device> = serde_json::from_str(&body).map_err(|error| error.to_string())?;
     if list.is_empty() {
-        println!("No hay dispositivos vinculados. `chxchx-tech node pair` crea un código.");
+        println!("No hay dispositivos vinculados. `chxstudio node pair` crea un código.");
     }
     for device in list {
         println!(
@@ -199,7 +199,7 @@ fn revoke(id: &str) -> Result<(), String> {
 }
 
 fn audit(limit: usize, json: bool) -> Result<(), String> {
-    let dir = node_state::dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let dir = node_state::dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     let entries = node_audit::read(&dir, limit.clamp(1, 500));
     if json {
         return serde_json::to_string_pretty(&entries)
@@ -242,7 +242,7 @@ fn when(ms: u64) -> String {
 
 /// The running node's port and token, or why there is none.
 fn running() -> Result<(std::path::PathBuf, node_state::NodeInfo, String), String> {
-    let dir = node_state::dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let dir = node_state::dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     let info = node_state::read_info(&dir).ok_or("El nodo no está en marcha.")?;
     let token = node_state::read_token(&dir).ok_or("Falta el token del nodo (node/token).")?;
     Ok((dir, info, token))
@@ -252,7 +252,7 @@ fn status(json: bool) -> Result<(), String> {
     let (_, info, token) = running()?;
     let response = node_client::request(info.port, "GET", "/api/v1/node", Some(&token), None)
         .map_err(|error| {
-            format!("{error}. Si el nodo se cerró de golpe, `chxchx-tech node start` lo vuelve a levantar.")
+            format!("{error}. Si el nodo se cerró de golpe, `chxstudio node start` lo vuelve a levantar.")
         })?;
     if response.status != 200 {
         return Err(format!(

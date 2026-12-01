@@ -25,7 +25,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="chxchx-overview-schema-") as home:
         environment = os.environ.copy()
-        environment["CHXCHX_TECH_HOME"] = home
+        environment["CHXSTUDIO_HOME"] = home
         common = [
             "cargo",
             "run",
@@ -37,7 +37,7 @@ def main() -> int:
             "--features",
             "cli",
             "--bin",
-            "chxchx-tech",
+            "chxstudio",
             "--",
         ]
         for name, args, contract, document in (

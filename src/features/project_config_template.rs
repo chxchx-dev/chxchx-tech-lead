@@ -89,7 +89,7 @@ pub fn render_default_config(
             auto_start: false,
             header: Header {
                 enabled: true,
-                label: "chxchx-tech",
+                label: "chxstudio",
                 logo: "",
                 template: "{logo} {label} | {project} | {profile}",
             },

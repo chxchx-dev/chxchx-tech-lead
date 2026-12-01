@@ -11,7 +11,7 @@ pub fn plan_config_update(
     detection: &ProjectDetection,
     workspace: &WorkspaceSummary,
 ) -> Result<Option<String>, String> {
-    let path = root.join(".ai").join("chxchx-tech.toml");
+    let path = crate::features::project_config_path::path(root);
     if !workspace.config_exists {
         return render_default_config(root, name, &detection.profile, detection).map(Some);
     }

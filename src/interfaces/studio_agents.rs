@@ -11,7 +11,7 @@ use iced::widget::{column, tooltip};
 pub(super) struct State {
     pub catalog: AgentCatalog,
     pub loaded: bool,
-    /// An agent whose chat opens as soon as the agents are known (`CHXCHX_STUDIO_CHAT`).
+    /// An agent whose chat opens as soon as the agents are known (`CHXSTUDIO_STUDIO_CHAT`).
     pub auto_chat: Option<String>,
 }
 

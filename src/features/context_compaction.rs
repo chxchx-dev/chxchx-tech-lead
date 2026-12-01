@@ -48,10 +48,10 @@ impl CompactionResult {
     }
 }
 
-/// Projects opt out with `auto_compact_context = false` in `.ai/chxchx-tech.toml`.
+/// Projects opt out with `auto_compact_context = false` in `.ai/chxstudio.toml`.
 /// Missing, malformed, or unreadable settings keep the default enabled behavior.
 pub fn auto_compact_enabled(project_root: &Path) -> bool {
-    let config = project_root.join(".ai/chxchx-tech.toml");
+    let config = crate::features::project_config_path::path(project_root);
     let Ok(metadata) = fs::symlink_metadata(&config) else {
         return true;
     };
@@ -428,7 +428,7 @@ mod tests {
         let project = Scratch::new();
         fs::create_dir_all(project.0.join(".ai")).unwrap();
         fs::write(
-            project.0.join(".ai/chxchx-tech.toml"),
+            project.0.join(".ai/chxstudio.toml"),
             "auto_compact_context = false\n",
         )
         .unwrap();

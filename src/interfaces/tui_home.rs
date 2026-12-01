@@ -1,4 +1,4 @@
-//! Inicio: the project at a glance and the steps to get the most out of ChxChx.
+//! Inicio: the project at a glance and the steps to get the most out of ChxStudio.
 use super::app::{App, Page};
 use super::theme::*;
 use crate::features::project_skills::enabled_skills;
@@ -17,7 +17,7 @@ const BANNER: [&str; 6] = [
 pub struct Step {
     pub title: &'static str,
     pub detail: &'static str,
-    /// `None` when ChxChx cannot tell from here.
+    /// `None` when ChxStudio cannot tell from here.
     pub done: Option<bool>,
     pub page: Page,
 }
@@ -229,7 +229,7 @@ pub fn render(frame: &mut Frame<'_>, app: &mut App, area: Rect) {
     } else {
         frame.render_widget(
             Paragraph::new(Line::from(vec![
-                Span::styled("ChxChx", Style::new().fg(CYAN).bold()),
+                Span::styled("ChxStudio", Style::new().fg(CYAN).bold()),
                 Span::styled(
                     " · control plane local para proyectos con agentes de IA",
                     muted(),

@@ -28,7 +28,7 @@ La separación de presentación y dominio se mantiene dentro del paquete común.
 
 ## Que cada persona ponga sus propias cosas en la configuración (primera entrega hecha 2026-11-22)
 
-**Hecho:** `features/connection.rs` (`connection.json`, validado, con `.bak`), `chxchx-tech connection`,
+**Hecho:** `features/connection.rs` (`connection.json`, validado, con `.bak`), `chxstudio connection`,
 tarjeta Studio → Ajustes → Conexión y los consumidores leyéndolo: puerto del nodo (`node start`, servicio,
 `manager`), puerto HTTPS por defecto de `node remote enable`, origen de versiones y clave pública de firma
 (`self_update`, `manager update`), rutas de herramientas (`executable_search::chosen`, Tailscale, MCP).
@@ -38,7 +38,7 @@ tarjeta Studio → Ajustes → Conexión y los consumidores leyéndolo: puerto d
 `claude` de verdad usada por el chat. Los puntos de abajo son el texto original de la decisión.
 
 Decisión del autor (2026-11-22): nada personal va fijo en el código. Lo que identifica a una instalación
-(su nombre, su imagen, su tema) ya es **suyo y configurable** (`chxchx-tech identity`, Studio → Ajustes →
+(su nombre, su imagen, su tema) ya es **suyo y configurable** (`chxstudio identity`, Studio → Ajustes →
 Identidad, `.ai/ROADMAP-HIBRIDO.md`). Falta llevar el mismo principio al resto de lo que hoy es un valor
 fijo o se detecta sin dejar elegir, con una pantalla de **Ajustes → Conexión** en Studio (y su equivalente
 en la línea de comandos), cada valor con su vista previa y su vuelta atrás:
@@ -51,7 +51,7 @@ en la línea de comandos), cada valor con su vista previa y su vuelta atrás:
   `integrations/studio_update.rs`) y la **clave pública de firma** (`packaging/release-public-key.txt`) son
   los del autor. Quien distribuya su propia versión o un fork debe poder poner los suyos sin recompilar.
 - **Rutas y herramientas:** dónde están `claude`, `codex`, `opencode`, Python y Tailscale cuando no están en el
-  `PATH`, y la carpeta donde ChxChx guarda sus datos (`CHXCHX_TECH_HOME`).
+  `PATH`, y la carpeta donde ChxStudio guarda sus datos (`CHXSTUDIO_HOME`).
 - **Valores por defecto del producto** (nombre `CHXCHX`, lema, mascota): se quedan como el punto de partida,
   nunca como lo único posible.
 
@@ -109,7 +109,7 @@ Dependencias: ninguna.
   editor/VT, licencias y costo de capacidades que hoy resuelve Scintilla.
 - [ ] R1.3 Comprobar build/arranque Windows, macOS, Ubuntu y Fedora; separar
   evidencia real de plataformas aún no disponibles. Evidencia inicial Windows:
-  el binario Rust `chxchx-studio` compiló con MSVC y arrancó responsivo; solo se
+  el binario Rust `chxstudio` compiló con MSVC y arrancó responsivo; solo se
   validó el shell inicial; el port IDE añade editor y terminal con smoke Windows,
   sin acreditar paridad del editor ni el resto de plataformas.
 - [ ] R1.4 Cerrar ADR del toolkit/editor y alcance del primer build Rust.

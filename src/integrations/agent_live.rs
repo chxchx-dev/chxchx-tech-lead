@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value, json};
 
-const DENIED: &str = "El usuario rechazó esta acción desde ChxChx Studio. No la reintentes; sigue sin ella o pregunta qué prefiere.";
+const DENIED: &str = "El usuario rechazó esta acción desde ChxStudio. No la reintentes; sigue sin ella o pregunta qué prefiere.";
 const UNANSWERED: &str =
     "El usuario no respondió la pregunta. Continúa con tu mejor criterio o explica qué necesitas.";
 

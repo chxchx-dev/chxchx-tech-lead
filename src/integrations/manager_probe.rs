@@ -58,7 +58,7 @@ fn tailscale() -> Option<String> {
     None
 }
 
-/// Free bytes where ChxChx keeps its files, from `df` (Linux and macOS); `None` elsewhere.
+/// Free bytes where ChxStudio keeps its files, from `df` (Linux and macOS); `None` elsewhere.
 fn disk_free() -> Option<u64> {
     let home = crate::features::project_profiles::application_home()?;
     let target = std::iter::successors(Some(home.as_path()), |path| path.parent())

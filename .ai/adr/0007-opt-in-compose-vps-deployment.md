@@ -2,11 +2,11 @@
 
 - Estado: primera implementación en CLI/TUI/Studio
 - Fecha: 2026-10-15
-- Alcance: despliegue de proyectos de usuario; no el pipeline de ChxChx
+- Alcance: despliegue de proyectos de usuario; no el pipeline de ChxStudio
 
 ## Contexto
 
-El usuario quiere que ChxChx facilite llevar sus proyectos a un servidor propio
+El usuario quiere que ChxStudio facilite llevar sus proyectos a un servidor propio
 o VPS, con automatización opcional. El formato de runtime no estaba fijado. La
 primera entrega necesita un contrato acotado, credenciales fuera del checkout,
 previsualización, confirmación y recuperación ante errores.
@@ -16,14 +16,14 @@ previsualización, confirmación y recuperación ante errores.
 - La primera versión genera, bajo petición explícita, un workflow GitHub Actions
   para proyectos con exactamente un manifiesto Docker Compose reconocido en la
   raíz. No altera el workflow CI ni automatiza despliegues del repositorio
-  ChxChx.
+  ChxStudio.
 - El despliegue es manual con `workflow_dispatch` y una confirmación booleana
   requerida. El usuario puede habilitar `push` en una rama específica mediante
   `--auto-deploy-on`; el trigger no se activa por defecto.
 - GitHub Actions usa SSH al VPS, una GitHub Environment llamada `production`,
   permisos `contents: read`, llave privada y `known_hosts` en secrets, además
   de host/usuario/ruta y puerto opcional en variables. La identidad del host se
-  valida estrictamente; ChxChx no aprende claves de host durante la conexión ni
+  valida estrictamente; ChxStudio no aprende claves de host durante la conexión ni
   guarda secretos localmente.
 - El VPS debe tener un clon existente del repositorio, `origin` coincidente,
   árbol versionado limpio y Docker Compose. El workflow obtiene el commit

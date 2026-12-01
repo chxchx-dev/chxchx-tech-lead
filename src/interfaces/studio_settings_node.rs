@@ -73,16 +73,16 @@ fn explain(reach: crate::integrations::tailscale::Reach) -> Option<String> {
         Reach::Serving(_) | Reach::NodeDown(_) => None,
         Reach::WrongPort { node_port, .. } => Some(format!(
             "El celular verá un error 502: Tailscale apunta a otro puerto y el nodo está en el {node_port}. \
-             Corrígelo con `chxchx-tech node remote enable --apply`."
+             Corrígelo con `chxstudio node remote enable --apply`."
         )),
         Reach::Other => Some(
             "El puerto de acceso remoto sirve otra cosa: el celular no llegará al nodo. \
-             Revisa `chxchx-tech node remote status`."
+             Revisa `chxstudio node remote status`."
                 .to_owned(),
         ),
         Reach::NotServed => Some(
             "Tailscale ya no sirve el nodo: el celular no llegará. Vuelve a activarlo con \
-             `chxchx-tech node remote enable --apply`."
+             `chxstudio node remote enable --apply`."
                 .to_owned(),
         ),
     }
@@ -287,7 +287,7 @@ pub(super) fn card(state: &Dashboard) -> Element<'_, Message> {
                 .align_y(iced::Center),
             );
             body = body.push(
-                text("Para que arranque al iniciar sesión: `chxchx-tech node service install`.")
+                text("Para que arranque al iniciar sesión: `chxstudio node service install`.")
                     .size(11)
                     .color(design::faint()),
             );
@@ -357,7 +357,7 @@ fn devices_section<'a>(
         shown = shown.push(
             text(match address {
                 Some(address) => format!("En el dispositivo, con Tailscale activo, abre {address}"),
-                None => "El acceso desde fuera no está activado: `chxchx-tech node remote enable`."
+                None => "El acceso desde fuera no está activado: `chxstudio node remote enable`."
                     .to_owned(),
             })
             .size(11)
@@ -420,7 +420,7 @@ fn devices_section<'a>(
     }
     if snapshot.address.is_none() {
         section = section.push(
-            text("Para verlo desde fuera de casa: `chxchx-tech node remote enable`.")
+            text("Para verlo desde fuera de casa: `chxstudio node remote enable`.")
                 .size(11)
                 .color(design::faint()),
         );

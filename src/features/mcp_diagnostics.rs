@@ -159,7 +159,7 @@ fn diagnose_entry(
         status: "FALTA",
         scope: "—".to_owned(),
         detail: format!(
-            "ejecuta `chxchx-tech integrate --client {}`",
+            "ejecuta `chxstudio integrate --client {}`",
             if client == "Claude Code" {
                 "claude"
             } else {

@@ -43,19 +43,19 @@ const HELP_STYLES: Styles = Styles::styled()
     .error(AnsiColor::Red.on_default().effects(Effects::BOLD));
 
 const EXAMPLES: &str = "Con un solo comando:
-  chxchx-tech                      Abre ChxChx (Studio con escritorio; si no, el TUI)
-  chxchx-tech ~/mi-proyecto        Abre esa carpeta
-  chxchx-tech studio .             Studio     chxchx-tech tui .   TUI
+  chxstudio                      Abre ChxStudio (Studio con escritorio; si no, el TUI)
+  chxstudio ~/mi-proyecto        Abre esa carpeta
+  chxstudio studio .             Studio     chxstudio tui .   TUI
 
 Ejemplos:
-  chxchx-tech status .             Resume el proyecto sin escribir nada
-  chxchx-tech init . --apply       Prepara el proyecto (antes, sin --apply, solo la vista previa)
-  chxchx-tech workspace trust .    Decide si los agentes pueden ejecutar procesos aquí
-  chxchx-tech workspace memory-prune . --dry-run  Previsualiza capturas automáticas inválidas
-  chxchx-tech skills list .        Skills recomendadas para tu stack
-  chxchx-tech doctor .             Qué herramientas faltan
-  chxchx-tech resources .          RAM, swap y procesos de proyectos registrados
-  chxchx-tech tui .                El mismo panel en una terminal interactiva
+  chxstudio status .             Resume el proyecto sin escribir nada
+  chxstudio init . --apply       Prepara el proyecto (antes, sin --apply, solo la vista previa)
+  chxstudio workspace trust .    Decide si los agentes pueden ejecutar procesos aquí
+  chxstudio workspace memory-prune . --dry-run  Previsualiza capturas automáticas inválidas
+  chxstudio skills list .        Skills recomendadas para tu stack
+  chxstudio doctor .             Qué herramientas faltan
+  chxstudio resources .          RAM, swap y procesos de proyectos registrados
+  chxstudio tui .                El mismo panel en una terminal interactiva
 
 Atajos: st (status) · dr (doctor) · sk (skills) · ws (workspace) · pr (projects) · t (tui) · gui (studio).
 Modelos locales: `local-models status|setup|remove`. Los demás comandos pendientes de portar se mantienen disponibles durante la migración.
@@ -63,7 +63,7 @@ Todo cambio muestra una vista previa; `--apply` la confirma. `status --json` imp
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "chxchx-tech",
+    name = "chxstudio",
     version,
     about = "Control plane local para proyectos de desarrollo asistido",
     styles = HELP_STYLES,
@@ -418,7 +418,7 @@ pub fn report_error(error: &str) {
     eprintln!("{} {error}", ui.strong(style::Tone::Red, "Error:"));
 }
 
-/// The program: `chxchx-tech` and its short name `chxchx` both start here.
+/// The program: `chxstudio` starts here.
 pub fn main() {
     restore_default_sigpipe();
     if let Err(error) = run() {
@@ -427,7 +427,7 @@ pub fn main() {
     }
 }
 
-/// Rust ignores SIGPIPE, so `chxchx-tech skills list | head` would panic on the closed pipe.
+/// Rust ignores SIGPIPE, so `chxstudio skills list | head` would panic on the closed pipe.
 /// A command-line tool should simply stop, like every other one.
 #[cfg(unix)]
 fn restore_default_sigpipe() {
@@ -445,13 +445,13 @@ fn restore_default_sigpipe() {
 #[cfg(not(unix))]
 fn restore_default_sigpipe() {}
 
-/// Opens ChxChx in the best interface for where it runs, on `path`.
+/// Opens ChxStudio in the best interface for where it runs, on `path`.
 #[cfg_attr(not(any(feature = "studio", feature = "tui")), allow(unused_variables))]
 fn open_default(path: PathBuf) -> Result<(), String> {
     match launch::choice_here() {
         #[cfg(feature = "studio")]
         launch::Choice::Studio => {
-            println!("Abriendo ChxChx Studio en {}…", path.display());
+            println!("Abriendo ChxStudio en {}…", path.display());
             launch::spawn_studio(&path)
         }
         #[cfg(feature = "tui")]
@@ -718,7 +718,7 @@ mod tests {
     use super::*;
 
     fn parse(words: &[&str]) -> Arguments {
-        Arguments::try_parse_from(std::iter::once("chxchx-tech").chain(words.iter().copied()))
+        Arguments::try_parse_from(std::iter::once("chxstudio").chain(words.iter().copied()))
             .expect("the words are a valid command line")
     }
 

@@ -1,7 +1,7 @@
 //! The agents of a project: what its configuration declares and what is installed.
 //!
 //! Studio shows them in one place and opens each in two forms: a terminal (the agent's own TUI) or a
-//! visual chat. Configured agents come from `workspace.agents` of `.ai/chxchx-tech.toml`; Claude Code,
+//! visual chat. Configured agents come from `workspace.agents` of `.ai/chxstudio.toml`; Claude Code,
 //! Codex and OpenCode found on this machine but not configured are offered too, so the first
 //! agent is one click away. Nothing here starts a process.
 use crate::integrations::executable_search::{agent_path, find_in};
@@ -78,7 +78,7 @@ pub struct Agent {
     pub cwd: PathBuf,
     /// Where the program was found, if it is installed.
     pub executable: Option<PathBuf>,
-    /// Declared in `.ai/chxchx-tech.toml`; otherwise only detected on this machine.
+    /// Declared in `.ai/chxstudio.toml`; otherwise only detected on this machine.
     pub configured: bool,
 }
 
@@ -144,7 +144,7 @@ pub fn list_with(root: &Path, path: &OsString) -> AgentCatalog {
 
 /// `(id, command, cwd)` of each `workspace.agents` entry. A missing file is not an error: no agents.
 fn configured(root: &Path) -> Result<Vec<(String, Vec<String>, PathBuf)>, String> {
-    let path = root.join(".ai").join("chxchx-tech.toml");
+    let path = crate::features::project_config_path::path(root);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -215,7 +215,7 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join(".ai")).unwrap();
         if let Some(config) = config {
-            fs::write(root.join(".ai/chxchx-tech.toml"), config).unwrap();
+            fs::write(root.join(".ai/chxstudio.toml"), config).unwrap();
         }
         root
     }

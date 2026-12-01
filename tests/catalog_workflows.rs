@@ -32,21 +32,21 @@ impl Sandbox {
     }
 
     fn cli(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_chxchx-tech"))
+        Command::new(env!("CARGO_BIN_EXE_chxstudio"))
             .args(args.iter().map(OsString::from))
             .arg("--path")
             .arg(&self.project)
-            .env("CHXCHX_TECH_HOME", &self.home)
+            .env("CHXSTUDIO_HOME", &self.home)
             .output()
             .expect("run the Rust CLI")
     }
 
     /// `list` commands take the project as a positional argument.
     fn list(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_chxchx-tech"))
+        Command::new(env!("CARGO_BIN_EXE_chxstudio"))
             .args(args.iter().map(OsString::from))
             .arg(&self.project)
-            .env("CHXCHX_TECH_HOME", &self.home)
+            .env("CHXSTUDIO_HOME", &self.home)
             .output()
             .expect("run the Rust CLI")
     }
@@ -197,7 +197,7 @@ fn mods_install_remove_and_protect_foreign_files() {
     fs::write(foreign.join("SKILL.md"), "mi propia skill\n").unwrap();
     let blocked = sandbox.cli(&["mods", "apply", "chxchx-debug-with-evidence", "--apply"]);
     assert!(!blocked.status.success(), "{}", text(&blocked));
-    assert!(text(&blocked).contains("no administra ChxChx"));
+    assert!(text(&blocked).contains("no administra ChxStudio"));
     let kept = sandbox.cli(&["mods", "remove", "chxchx-debug-with-evidence", "--apply"]);
     assert!(!kept.status.success());
     assert_eq!(

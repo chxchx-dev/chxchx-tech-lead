@@ -123,7 +123,7 @@ mod tests {
         )
     }
 
-    const SAMPLE: &str = "schema_version=1\nchannel=stable\ntag=v0.7.0\ncommit=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nversion=0.7.0\nasset.linux-ubuntu-x86_64=chxchx-studio-ubuntu-x86_64.tar.gz\nsha256.linux-ubuntu-x86_64=0000000000000000000000000000000000000000000000000000000000000000\n";
+    const SAMPLE: &str = "schema_version=1\nchannel=stable\ntag=v0.7.0\ncommit=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nversion=0.7.0\nasset.linux-ubuntu-x86_64=chxstudio-ubuntu-x86_64.tar.gz\nsha256.linux-ubuntu-x86_64=0000000000000000000000000000000000000000000000000000000000000000\n";
 
     #[test]
     fn a_good_signature_is_accepted_and_any_change_is_not() {
@@ -142,9 +142,9 @@ mod tests {
         assert_eq!(manifest.version, "0.7.0");
         assert_eq!(
             manifest.linux_package().unwrap().1,
-            "chxchx-studio-ubuntu-x86_64.tar.gz"
+            "chxstudio-ubuntu-x86_64.tar.gz"
         );
-        let hostile = SAMPLE.replace("chxchx-studio-ubuntu-x86_64.tar.gz", "../../etc/passwd");
+        let hostile = SAMPLE.replace("chxstudio-ubuntu-x86_64.tar.gz", "../../etc/passwd");
         assert!(parse(&hostile).is_err());
         assert!(parse("version=1\n").is_err());
     }

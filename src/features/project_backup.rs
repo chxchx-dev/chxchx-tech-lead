@@ -9,7 +9,7 @@ pub const MANAGED_ROOTS: &[&str] = &["AGENTS.md", "CLAUDE.md", ".ai"];
 
 pub fn latest_backup(root: &Path) -> Result<Option<PathBuf>, String> {
     let home = application_home()
-        .ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME para buscar backups".to_owned())?;
+        .ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME para buscar backups".to_owned())?;
     let backup_root = home.join("backups");
     let project_backups = backup_root.join(project_key(root));
     if fs::symlink_metadata(&backup_root).is_ok_and(|metadata| metadata.file_type().is_symlink())
@@ -59,7 +59,7 @@ pub fn backup_project(root: &Path) -> Result<Option<PathBuf>, String> {
         return Ok(None);
     }
     let home = application_home()
-        .ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME para guardar backup".to_owned())?;
+        .ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME para guardar backup".to_owned())?;
     let key = project_key(root);
     let target = home
         .join("backups")

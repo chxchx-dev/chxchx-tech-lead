@@ -58,12 +58,12 @@ fn dir() -> Result<PathBuf, String> {
     {
         super::identity::home()
             .map(|home| home.join("node"))
-            .ok_or_else(|| "No se pudo resolver la carpeta de ChxChx".to_owned())
+            .ok_or_else(|| "No se pudo resolver la carpeta de ChxStudio".to_owned())
     }
     #[cfg(not(test))]
     {
         crate::features::node_state::dir()
-            .ok_or_else(|| "No se pudo resolver la carpeta de ChxChx".to_owned())
+            .ok_or_else(|| "No se pudo resolver la carpeta de ChxStudio".to_owned())
     }
 }
 

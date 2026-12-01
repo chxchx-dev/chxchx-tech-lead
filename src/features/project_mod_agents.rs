@@ -2,9 +2,9 @@
 use std::fs;
 use std::path::Path;
 
-/// Executable names of the agents declared in `.ai/chxchx-tech.toml`.
+/// Executable names of the agents declared in `.ai/chxstudio.toml`.
 fn configured_agent_commands(root: &Path) -> Vec<String> {
-    let Ok(text) = fs::read_to_string(root.join(".ai/chxchx-tech.toml")) else {
+    let Ok(text) = fs::read_to_string(crate::features::project_config_path::path(root)) else {
         return Vec::new();
     };
     let Ok(config) = toml::from_str::<toml::Table>(&text) else {

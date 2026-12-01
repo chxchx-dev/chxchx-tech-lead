@@ -182,7 +182,7 @@ class LiveOpenCode:
         if self._session:
             self._request("GET", f"/session/{self._session}")  # fails with 404 when the session is gone
         else:
-            self._session = str(self._request("POST", "/session", {"title": "ChxChx Studio"})["id"])
+            self._session = str(self._request("POST", "/session", {"title": "ChxStudio"})["id"])
 
     def _body(self) -> dict[str, Any]:
         parts: list[dict[str, Any]] = [{"type": "text", "text": self._prompt}]

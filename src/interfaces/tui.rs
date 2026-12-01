@@ -40,8 +40,8 @@ use app::{App, Kind, Page};
 
 pub fn run(path: PathBuf) -> Result<(), String> {
     let mut app = App::new(path)?;
-    // `CHXCHX_TUI_PAGE=1..8` opens on that page (handy for demos and screenshots).
-    let first = std::env::var("CHXCHX_TUI_PAGE")
+    // `CHXSTUDIO_TUI_PAGE=1..8` opens on that page (handy for demos and screenshots).
+    let first = std::env::var("CHXSTUDIO_TUI_PAGE")
         .ok()
         .and_then(|v| v.parse::<usize>().ok())
         .and_then(|n| Page::ALL.get(n.wrapping_sub(1)).copied())
@@ -85,7 +85,7 @@ fn launch(terminal: &mut DefaultTerminal, app: &mut App, index: usize) {
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     println!(
-        "\n  ChxChx · abriendo {} en {}\n  Al salir volverás al panel.\n",
+        "\n  ChxStudio · abriendo {} en {}\n  Al salir volverás al panel.\n",
         agent.label(),
         root.display()
     );

@@ -75,13 +75,13 @@ fn embed_windows_resources() {
 
     let mut binaries = Vec::new();
     if std::env::var_os("CARGO_FEATURE_CLI").is_some() {
-        binaries.extend([("chxchx-tech", "ChxChx Tech"), ("chxchx", "ChxChx")]);
+        binaries.push(("chxstudio", "ChxStudio"));
     }
     if std::env::var_os("CARGO_FEATURE_STUDIO").is_some() {
-        binaries.push(("chxchx-studio", "ChxChx Studio"));
+        binaries.push(("chxstudio-gui", "ChxStudio"));
     }
     if std::env::var_os("CARGO_FEATURE_AGENT_ADAPTER_LAUNCHER").is_some() {
-        binaries.push(("chxchx-agent-adapter", "ChxChx Agent Adapter"));
+        binaries.push(("chxchx-agent-adapter", "ChxStudio Agent Adapter"));
     }
 
     let version = std::env::var("CARGO_PKG_VERSION").expect("Cargo sets CARGO_PKG_VERSION");
@@ -103,7 +103,7 @@ fn embed_windows_resources() {
 
     for (binary, description) in binaries {
         let manifest_path = manifest.to_string_lossy().replace('\\', "/");
-        let icon = (binary == "chxchx-studio")
+        let icon = (binary == "chxstudio-gui")
             .then(|| std::path::absolute("assets/brand/chxchx.ico").expect("absolute icon"))
             .map(|path| format!("1 ICON \"{}\"\n", path.to_string_lossy().replace('\\', "/")))
             .unwrap_or_default();
@@ -123,12 +123,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "ChxChx\0"
+      VALUE "CompanyName", "ChxStudio\0"
       VALUE "FileDescription", "{description}\0"
       VALUE "FileVersion", "{version}\0"
       VALUE "InternalName", "{binary}\0"
       VALUE "OriginalFilename", "{binary}.exe\0"
-      VALUE "ProductName", "ChxChx\0"
+      VALUE "ProductName", "ChxStudio\0"
       VALUE "ProductVersion", "{version}\0"
     END
   END

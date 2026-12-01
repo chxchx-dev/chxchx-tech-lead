@@ -30,7 +30,7 @@ pub fn initial_ai_files(name: &str, detection: &ProjectDetection) -> BTreeMap<St
         ),
         (
             ".ai/CURRENT_STATE.md".to_owned(),
-            "# Current State\n\n## Estado actual\n\n- Inicializado con chxchx-tech-lead.\n\n## En progreso\n\n- Pendiente de completar.\n\n## Bloqueos\n\n- Ninguno registrado.\n".to_owned(),
+            "# Current State\n\n## Estado actual\n\n- Inicializado con chxstudio.\n\n## En progreso\n\n- Pendiente de completar.\n\n## Bloqueos\n\n- Ninguno registrado.\n".to_owned(),
         ),
         (
             ".ai/ROADMAP.md".to_owned(),
@@ -61,7 +61,7 @@ pub fn project_rules_body(root: &Path, name: &str, detection: &ProjectDetection)
     } else {
         detection.languages.join(", ")
     };
-    let template = r#"# Reglas administradas por chxchx-tech-lead
+    let template = r#"# Reglas administradas por chxstudio
 
 Proyecto: **{{NAME}}**
 Perfil detectado: **{{PROFILE}}**

@@ -281,8 +281,8 @@ fn backup_configs(root: &Path, files: &[ProjectFileChange]) -> Result<Option<Pat
     if existing.is_empty() {
         return Ok(None);
     }
-    let home = application_home()
-        .ok_or("No se pudo resolver CHXCHX_TECH_HOME para guardar el respaldo")?;
+    let home =
+        application_home().ok_or("No se pudo resolver CHXSTUDIO_HOME para guardar el respaldo")?;
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos());

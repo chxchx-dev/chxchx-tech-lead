@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/brand/logo-420.png" alt="ChxChx" width="240">
+  <img src="assets/brand/logo-420.png" alt="ChxStudio" width="240">
 </p>
 
-<h1 align="center">ChxChx Tech Lead</h1>
+<h1 align="center">ChxStudio Tech Lead</h1>
 
 <p align="center">
   <strong>Prepara, conecta y controla tus proyectos asistidos por agentes de IA, desde un solo lugar.</strong><br>
@@ -17,14 +17,14 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/studio-home.png" alt="ChxChx Studio" width="100%">
+  <img src="assets/screenshots/studio-home.png" alt="ChxStudio" width="100%">
 </p>
 
 ---
 
 ## ¿Qué es?
 
-ChxChx prepara un repositorio para trabajar con agentes (Claude Code, Codex, OpenCode) y te da las herramientas
+ChxStudio prepara un repositorio para trabajar con agentes (Claude Code, Codex, OpenCode) y te da las herramientas
 para usarlos con criterio:
 
 - **Prepara** el proyecto: configuración, guías (`AGENTS.md`, `CLAUDE.md`), skills, Tech Packs y Mods, siempre con
@@ -37,15 +37,15 @@ No es un framework de agentes: es el orquestador que los prepara, los lanza y te
 
 ## Un solo comando, tres interfaces
 
-`chxchx-tech` (o su nombre corto `chxchx`) abre todo: **sin argumentos** abre Studio si hay escritorio y, si no, el TUI;
-con una carpeta (`chxchx-tech ~/mi-proyecto`) abre ese proyecto. De ahí salen las tres interfaces, que leen el mismo modelo
+`chxstudio` abre todo: **sin argumentos** abre Studio si hay escritorio y, si no, el TUI;
+con una carpeta (`chxstudio ~/mi-proyecto`) abre ese proyecto. De ahí salen las tres interfaces, que leen el mismo modelo
 del proyecto y comparten la lógica:
 
 | | Para qué | Cómo se abre |
 |---|---|---|
-| **Studio** | Escritorio: editor, Git, agentes, chat y terminales en paneles que acomodas | `chxchx-tech studio .` · `gui` |
-| **TUI** | Un tablero rápido dentro de tu terminal | `chxchx-tech tui .` · `t` |
-| **CLI** | Automatización y scripts, con salida JSON versionada | `chxchx-tech <comando>` |
+| **Studio** | Escritorio: editor, Git, agentes, chat y terminales en paneles que acomodas | `chxstudio studio .` · `gui` |
+| **TUI** | Un tablero rápido dentro de tu terminal | `chxstudio tui .` · `t` |
+| **CLI** | Automatización y scripts, con salida JSON versionada | `chxstudio <comando>` |
 
 Atajos: `st` (status) · `dr` (doctor) · `sk` (skills) · `ws` (workspace) · `pr` (projects). El CLI Rust incluye
 `local-models status|setup|remove`, `process list|start|stop|log`,
@@ -60,10 +60,10 @@ Para instalar y conectar modelos locales, consulta primero el equipo y después 
 o quitar un modelo requiere `--yes`; `--dry-run` muestra pasos y cambios sin descargar, borrar ni modificar archivos:
 
 ```bash
-chxchx-tech local-models status
-chxchx-tech local-models setup qwen2.5-coder:7b --dry-run
-chxchx-tech local-models setup qwen2.5-coder:7b --yes
-chxchx-tech local-models remove qwen2.5-coder:7b --dry-run
+chxstudio local-models status
+chxstudio local-models setup qwen2.5-coder:7b --dry-run
+chxstudio local-models setup qwen2.5-coder:7b --yes
+chxstudio local-models remove qwen2.5-coder:7b --dry-run
 ```
 
 ## Studio
@@ -118,7 +118,7 @@ Además: una **ruta de aprendizaje** en la página de inicio que se marca sola s
 ## TUI
 
 El mismo producto dentro de tu terminal, con ocho páginas (`Tab` o `1`-`8`, también con clic) y siempre vista previa antes
-de cambiar nada. Abre con `chxchx-tech tui .`.
+de cambiar nada. Abre con `chxstudio tui .`.
 
 - **Inicio:** el proyecto, su estado, la tecnología detectada y los primeros pasos con una barra de progreso.
 - **Preparar** y **Conectar:** preparar el proyecto, dar o revocar la confianza, restaurar un respaldo y conectar MCP; en
@@ -159,15 +159,15 @@ símbolos y tablas; si la rediriges o usas `NO_COLOR`, sigue siendo el texto pla
 | `connectors` (`conn`) | Conecta tus agentes con Excel, Power BI, bases de datos… (`list`, `add`, `remove`, `custom`); ver [CONECTORES.md](CONECTORES.md) |
 | `doctor` | Diagnostica herramientas y configuración sin ejecutar comandos |
 | `projects` | Proyectos registrados |
-| `tui` · `studio` | Abren las otras interfaces (también `chxchx-tech` a secas) |
+| `tui` · `studio` | Abren las otras interfaces (también `chxstudio` a secas) |
 
 ## Instalación
 
 ### Windows
 
-La release ofrece un [MSI x64 por usuario](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxchx-studio-windows-x86_64.msi), sin permisos de administrador. La copia versionada de 0.6.3 también está en [GitHub](https://github.com/chxchx-dev/chxchx-tech-lead/blob/dev/installers/windows/v0.6.3/chxchx-studio-windows-x86_64.msi), con su SHA-256 al lado. Como alternativa, `install.ps1` descarga el ZIP y verifica cada SHA-256 contra el manifiesto del release. Ambos caminos traen un bundle de Basic Memory y Serena con versiones fijadas; `install.ps1` lo descarga y el MSI lo incluye, así que estas herramientas no se descargan desde PyPI.
+La release ofrece un [MSI x64 por usuario](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-windows-x86_64.msi), sin permisos de administrador. La copia versionada de 0.6.3 también está en [GitHub](https://github.com/chxchx-dev/chxchx-tech-lead/blob/dev/installers/windows/v0.6.3/chxstudio-windows-x86_64.msi), con su SHA-256 al lado. Como alternativa, `install.ps1` descarga el ZIP y verifica cada SHA-256 contra el manifiesto del release. Ambos caminos traen un bundle de Basic Memory y Serena con versiones fijadas; `install.ps1` lo descarga y el MSI lo incluye, así que estas herramientas no se descargan desde PyPI.
 
-El MSI se instala en `%LOCALAPPDATA%\Programs\ChxChxStudio\stable-X.Y.Z`. Incluye los ejecutables Rust, el runtime privado del servicio de agentes, `uv.exe` y el bundle offline de Basic Memory y Serena. Al actualizar, fuerza la reinstalación desde el bundle para reemplazar versiones anteriores; el entorno de herramientas y sus intérpretes quedan en datos de usuario y sobreviven al cambio de versión del MSI. Los shims de sus comandos quedan en PATH. Tanto el MSI como `install.ps1` crean shims para todos los comandos Rust `chxchx-*` incluidos, también los que se añadan en futuras versiones. El workflow añade al manifiesto los paquetes y sus SHA-256 y comprueba el ciclo silencioso de instalar, abrir, actualizar y desinstalar antes de publicarlos. El script de ZIP no modifica una instalación MSI del mismo canal. Por decisión del dueño, los instaladores no llevan firma digital y se destinan al uso personal y conocidos; Windows puede mostrar SmartScreen.
+El MSI se instala en `%LOCALAPPDATA%\Programs\ChxStudio\stable-X.Y.Z`. Incluye los ejecutables Rust, el runtime privado del servicio de agentes, `uv.exe` y el bundle offline de Basic Memory y Serena. Al actualizar, fuerza la reinstalación desde el bundle para reemplazar versiones anteriores; el entorno de herramientas y sus intérpretes quedan en datos de usuario y sobreviven al cambio de versión del MSI. Los shims de sus comandos quedan en PATH. Tanto el MSI como `install.ps1` crean shims para todos los comandos Rust `chxchx-*` incluidos, también los que se añadan en futuras versiones. El workflow añade al manifiesto los paquetes y sus SHA-256 y comprueba el ciclo silencioso de instalar, abrir, actualizar y desinstalar antes de publicarlos. El script de ZIP no modifica una instalación MSI del mismo canal. Por decisión del dueño, los instaladores no llevan firma digital y se destinan al uso personal y conocidos; Windows puede mostrar SmartScreen.
 
 Para seguir instalando con el método actual, usa `-DryRun` antes de modificar el equipo:
 
@@ -177,7 +177,7 @@ Invoke-WebRequest https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest
 .\install.ps1
 ```
 
-El ZIP nativo también se publica en Releases para instalaciones existentes. El artefacto **`chxchx-rust-windows-x86_64`** del workflow *Rust product builds* es una compilación de CI, retenida por 14 días, no un instalador. No se publica aún un build nativo para Windows ARM64. Para compilar y validar el MSI desde el repositorio (requiere el SDK de .NET 6, WiX 5.0.2 y `uv`):
+El ZIP nativo también se publica en Releases para instalaciones existentes. El artefacto **`chxstudio-rust-windows-x86_64`** del workflow *Rust product builds* es una compilación de CI, retenida por 14 días, no un instalador. No se publica aún un build nativo para Windows ARM64. Para compilar y validar el MSI desde el repositorio (requiere el SDK de .NET 6, WiX 5.0.2 y `uv`):
 
 ```powershell
 ./scripts/build_windows_msi.ps1 -Channel stable
@@ -188,13 +188,13 @@ El ZIP nativo también se publica en Releases para instalaciones existentes. El 
 
 Hay instaladores gráficos para Linux x86_64 y macOS (Apple Silicon e Intel), publicados como archivos descargables en [GitHub Releases](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest). Cada instalador gráfico incluye el bundle de Basic Memory y Serena y compara su SHA-256 con el manifiesto del release. La ventana permite verificar descargas sin instalar antes de continuar.
 
-- **macOS:** descarga [Apple Silicon](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxchx-installer-macos-arm64.dmg) o [Intel](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxchx-installer-macos-x86_64.dmg), abre el DMG, copia *ChxChx Installer.app* a Aplicaciones y ejecútalo. La app instala Studio y los comandos en tu usuario. Al no tener certificado Developer ID ni notarización, macOS puede pedir autorizarla la primera vez.
-- **Linux x86_64:** descarga [el instalador gráfico](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxchx-installer-linux-x86_64.tar.gz), extráelo desde el gestor de archivos y abre `iniciar-instalador.sh`. Si necesita bibliotecas gráficas, pedirá autorización del sistema; el programa y los comandos quedan en tu usuario.
+- **macOS:** descarga [Apple Silicon](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-installer-macos-arm64.dmg) o [Intel](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-installer-macos-x86_64.dmg), abre el DMG, copia *ChxStudio Installer.app* a Aplicaciones y ejecútalo. La app instala Studio y los comandos en tu usuario. Al no tener certificado Developer ID ni notarización, macOS puede pedir autorizarla la primera vez.
+- **Linux x86_64:** descarga [el instalador gráfico](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-installer-linux-x86_64.tar.gz), extráelo desde el gestor de archivos y abre `iniciar-instalador.sh`. Si necesita bibliotecas gráficas, pedirá autorización del sistema; el programa y los comandos quedan en tu usuario.
 - En ambos sistemas puedes seleccionar `stable` o `dev`. Basic Memory y Serena viajan dentro del instalador, con versiones y dependencias fijadas; al actualizar se reemplazan aunque ya existan. La instalación completa todavía necesita conexión para descargar Studio y sus componentes generales. En macOS Intel el instalador trae solo Basic Memory: Serena 2.1.0 exige una dependencia que ya no tiene ruedas para ese equipo.
 
 Cada release fija Basic Memory `1.0.0` con Python 3.12 y Serena `2.1.0` con Python 3.13; también guarda las versiones y hashes de sus dependencias en el bundle de esa plataforma. En el equipo, `tools install --bundle <carpeta>` fuerza la reinstalación desde ese bundle sin consultar PyPI, por lo que una copia anterior no bloquea la actualización.
 
-Los comandos quedan en `~/.local/bin`. El instalador agrega esa carpeta, sin duplicar el bloque, a los archivos de inicio de Bash, Zsh o Fish; abre una terminal nueva al terminar. Los paquetes incluyen automáticamente los ejecutables CLI Rust `chxchx-*` disponibles, así que futuros comandos siguen el mismo mecanismo. Al desinstalar ChxChx se conserva la ruta porque Basic Memory y Serena también viven ahí.
+Los comandos quedan en `~/.local/bin`. El instalador agrega esa carpeta, sin duplicar el bloque, a los archivos de inicio de Bash, Zsh o Fish; abre una terminal nueva al terminar. Los paquetes incluyen automáticamente los ejecutables CLI Rust `chxchx-*` disponibles, así que futuros comandos siguen el mismo mecanismo. Al desinstalar ChxStudio se conserva la ruta porque Basic Memory y Serena también viven ahí.
 
 El instalador de consola sigue disponible para automatización y `--dry-run`:
 
@@ -211,9 +211,9 @@ sudo apt-get install libwayland-dev libx11-dev libxkbcommon-dev libxcb1-dev libx
 
 ```bash
 cargo build --release
-./target/release/chxchx-studio .         # abre Studio sobre el proyecto actual
-./target/release/chxchx-tech status .    # o usa el CLI
-cargo run --release --features visual-installer --bin chxchx-installer
+./target/release/chxstudio .         # abre Studio sobre el proyecto actual
+./target/release/chxstudio status .    # o usa el CLI
+cargo run --release --features visual-installer --bin chxstudio-installer
 # o, de una vez: ./scripts/studio-rust.sh
 ```
 
@@ -228,7 +228,7 @@ cargo run --release --features visual-installer --bin chxchx-installer
 
 **Ayuda → Buscar actualizaciones…** consulta el canal que sigue tu instalación (`stable` o `dev`), descarga el
 paquete, verifica su SHA-256 y lo instala; tus proyectos y ajustes no cambian. Mantiene **una sola instalación por
-canal** (la nueva y, hasta la siguiente actualización, la que estaba abierta): no se acumulan `ChxChx Studio 0.5.2`,
+canal** (la nueva y, hasta la siguiente actualización, la que estaba abierta): no se acumulan `ChxStudio 0.5.2`,
 `0.5.3`… una junto a otra. Cada push a `dev` renueva la vista previa `studio-dev-preview` (canal `dev`). Publicar la versión estable: subir un tag `vX.Y.Z` (`git tag v0.6.0 && git push origin v0.6.0`) publica esa versión estable; o Actions →
 *Studio release (Rust)* → *Run workflow* para elegir el canal (`dev` o `stable`) y, con `publish` desmarcado, solo armar y revisar los paquetes. Las novedades de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 

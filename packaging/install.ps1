@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Instala o actualiza ChxChx Studio y el comando `chxchx-tech` en Windows 10/11.
+Instala o actualiza ChxStudio y el comando `chxstudio` en Windows 10/11.
 
 .DESCRIPTION
 No necesita permisos de administrador ni clonar el repositorio. Descarga los paquetes
@@ -22,10 +22,10 @@ Instala esa versión estable (X.Y.Z). No se combina con -Channel dev.
 Exige una instalación previa y la actualiza.
 
 .PARAMETER CliOnly
-Instala solo el comando chxchx-tech, sin la aplicación de escritorio.
+Instala solo el comando chxstudio, sin la aplicación de escritorio.
 
 .PARAMETER Uninstall
-Quita ChxChx. No toca tus datos, tus proyectos ni los extras Basic Memory y Serena.
+Quita ChxStudio. No toca tus datos, tus proyectos ni los extras Basic Memory y Serena.
 
 .PARAMETER DryRun
 Descarga y verifica los bundles (o lista lo que quitaría) sin cambiar nada.
@@ -60,7 +60,7 @@ if ($Version -ne '') {
     if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'La versión debe tener la forma X.Y.Z (por ejemplo 0.5.0).' }
 }
 if ($CliOnly) {
-    throw '-CliOnly ya no existe: el paquete completo trae los comandos chxchx-tech y chxchx. Instálalo sin esa opción.'
+    throw '-CliOnly ya no existe: el paquete completo trae el comando chxstudio. Instálalo sin esa opción.'
 }
 if ($Uninstall -and ($Update -or $Version -ne '')) {
     throw '-Uninstall no se combina con -Update ni -Version.'
@@ -72,7 +72,7 @@ $ShimDir = Join-Path $AppParent 'shims'
 $InstallerDir = Join-Path $AppParent 'installer'
 $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $ArpKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ChxChxStudio'
-$LegacyLauncher = Join-Path $AppParent 'chxchx-studio-dev.cmd'
+$LegacyLauncher = Join-Path $AppParent 'chxstudio-dev.cmd'
 
 function Test-ManagedFile([string]$Path, [string[]]$Marks) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
@@ -93,14 +93,14 @@ function Test-ManagedDirectory([string]$Path) {
 
 # ---- PATH del usuario: se edita el registro (conserva %VARIABLES%) y se avisa al sistema ----------------------
 function Send-EnvironmentChange {
-    if (-not ('ChxChx.Native' -as [type])) {
-        Add-Type -Namespace ChxChx -Name Native -MemberDefinition @'
+    if (-not ('ChxStudio.Native' -as [type])) {
+        Add-Type -Namespace ChxStudio -Name Native -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Auto)]
 public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);
 '@
     }
     $Result = [UIntPtr]::Zero
-    [void][ChxChx.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$Result)
+    [void][ChxStudio.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$Result)
 }
 
 function Get-UserPathKey { return [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true) }
@@ -144,17 +144,17 @@ function Invoke-Uninstall {
             if (Test-ManagedDirectory $Directory.FullName) { Remove-Managed $Directory.FullName }
         }
     }
-    foreach ($Name in @('chxchx-studio.cmd', 'chxchx-studio-dev.cmd')) {
+    foreach ($Name in @('chxstudio-gui.cmd', 'chxstudio-dev.cmd', 'chxchx-studio.cmd', 'chxchx-studio-dev.cmd')) {
         $Path = Join-Path $ShimDir $Name
-        if (Test-ManagedFile $Path @('CHXCHX_STUDIO_LAUNCHER', 'CHXCHX_STUDIO_DEV_LAUNCHER')) { Remove-Managed $Path }
+        if (Test-ManagedFile $Path @('CHXSTUDIO_STUDIO_LAUNCHER', 'CHXSTUDIO_STUDIO_DEV_LAUNCHER', 'CHXCHX_STUDIO_LAUNCHER', 'CHXCHX_STUDIO_DEV_LAUNCHER')) { Remove-Managed $Path }
     }
-    if (Test-ManagedFile $LegacyLauncher @('CHXCHX_STUDIO_DEV_LAUNCHER')) { Remove-Managed $LegacyLauncher }
+    if (Test-ManagedFile $LegacyLauncher @('CHXSTUDIO_STUDIO_DEV_LAUNCHER')) { Remove-Managed $LegacyLauncher }
     if (Test-Path -LiteralPath $ShimDir -PathType Container) {
-        foreach ($Shim in @(Get-ChildItem -LiteralPath $ShimDir -File -Filter 'chxchx*.cmd' -Force)) {
-            if (Test-ManagedFile $Shim.FullName @('CHXCHX_CLI_SHIM')) { Remove-Managed $Shim.FullName }
+        foreach ($Shim in @(Get-ChildItem -LiteralPath $ShimDir -File -Filter 'chx*.cmd' -Force)) {
+            if (Test-ManagedFile $Shim.FullName @('CHXSTUDIO_CLI_SHIM', 'CHXCHX_CLI_SHIM')) { Remove-Managed $Shim.FullName }
         }
     }
-    foreach ($Name in @('ChxChx Studio.lnk', 'ChxChx Studio Dev.lnk')) {
+    foreach ($Name in @('ChxStudio.lnk', 'ChxStudio Dev.lnk')) {
         $Link = Join-Path $StartMenuDir $Name
         if (Test-Path -LiteralPath $Link -PathType Leaf) {
             $Target = (New-Object -ComObject WScript.Shell).CreateShortcut($Link).TargetPath
@@ -173,10 +173,10 @@ function Invoke-Uninstall {
             Remove-Item -LiteralPath $AppParent -Force
         }
     }
-    if ($script:Removed -eq 0) { Write-Note 'No había nada instalado por ChxChx.' }
+    if ($script:Removed -eq 0) { Write-Note 'No había nada instalado por ChxStudio.' }
     elseif ($DryRun) { Write-Note 'DRY RUN: no se quitó nada.' }
-    Write-Note 'No se tocaron tus datos: %USERPROFILE%\.chxchx-tech-lead (confianza, copias, registros) ni la carpeta .ai de tus proyectos.'
-    Write-Note 'uv, Basic Memory y Serena se administran aparte y no se quitaron. Para borrar tus datos de ChxChx: Remove-Item -Recurse -Force "$env:USERPROFILE\.chxchx-tech-lead"'
+    Write-Note 'No se tocaron tus datos: %USERPROFILE%\.chxstudio (confianza, copias, registros) ni la carpeta .ai de tus proyectos.'
+    Write-Note 'uv, Basic Memory y Serena se administran aparte y no se quitaron. Para borrar tus datos de ChxStudio: Remove-Item -Recurse -Force "$env:USERPROFILE\.chxstudio"'
 }
 
 if ($Uninstall) { Invoke-Uninstall; return }
@@ -185,13 +185,13 @@ if ($Uninstall) { Invoke-Uninstall; return }
 # La arquitectura del sistema, no la del proceso: un PowerShell de 32 bits en Windows de 64 bits ve "x86".
 $WindowsArchitecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($WindowsArchitecture -notin @('AMD64', 'ARM64')) {
-    throw "Este Windows es de 32 bits ('$WindowsArchitecture'): ChxChx necesita 64 bits."
+    throw "Este Windows es de 32 bits ('$WindowsArchitecture'): ChxStudio necesita 64 bits."
 }
-$TestBase = $env:CHXCHX_TEST_BASE
+$TestBase = $env:CHXSTUDIO_TEST_BASE
 if ($TestBase) {
     # Gancho para pruebas: solo un servidor local, y nunca para usuarios normales.
     if ($TestBase -notmatch '^http://(127\.0\.0\.1|localhost):[0-9]+(/[A-Za-z0-9._-]*)*$') {
-        throw 'CHXCHX_TEST_BASE solo admite http://127.0.0.1:PUERTO o http://localhost:PUERTO.'
+        throw 'CHXSTUDIO_TEST_BASE solo admite http://127.0.0.1:PUERTO o http://localhost:PUERTO.'
     }
     $Base = $TestBase.TrimEnd('/')
     Write-Warn "Usando una base de pruebas ($Base); no es el origen oficial."
@@ -204,9 +204,9 @@ if ($TestBase) {
 }
 
 $Platform = 'windows-x86_64'
-$ExpectedPackage = 'chxchx-studio-windows-x86_64.zip'
-$NativeArm64Package = 'chxchx-studio-windows-arm64.zip'
-$TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "chxchx-studio-$PID"
+$ExpectedPackage = 'chxstudio-windows-x86_64.zip'
+$NativeArm64Package = 'chxstudio-windows-arm64.zip'
+$TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "chxstudio-$PID"
 $Stage = $null
 New-Item -ItemType Directory -Path $TempRoot | Out-Null
 try {
@@ -235,14 +235,14 @@ try {
     if ($WheelName -notmatch '^chxchx_agent_adapter-[A-Za-z0-9.+!_-]+-py3-none-any\.whl$') { throw 'El manifiesto apunta a un wheel inesperado.' }
     $Keys = @('sha256.agent-adapter-wheel')
     $ToolsKey = 'required-tools-windows-x86_64'
-    $ToolsArchive = 'chxchx-required-tools-windows-x86_64.zip'
+    $ToolsArchive = 'chxstudio-required-tools-windows-x86_64.zip'
     if ($Manifest["asset.$ToolsKey"] -ne $ToolsArchive) { throw 'El manifiesto apunta a un bundle de herramientas inesperado.' }
     $Keys += "sha256.$ToolsKey"
     if (-not $CliOnly -and $WindowsArchitecture -eq 'ARM64') {
         if ($Manifest['asset.windows-arm64'] -eq $NativeArm64Package) {
             $Platform = 'windows-arm64'; $ExpectedPackage = $NativeArm64Package
         } else {
-            Write-Warn 'Windows ARM64: este release solo trae Studio para x64; se ejecutará con la emulación de Windows 11 (en Windows 10 ARM puede no abrir). El comando chxchx-tech sí es nativo.'
+            Write-Warn 'Windows ARM64: este release solo trae Studio para x64; se ejecutará con la emulación de Windows 11 (en Windows 10 ARM puede no abrir). El comando chxstudio sí es nativo.'
         }
     }
     if (-not $CliOnly) {
@@ -262,9 +262,9 @@ try {
 
     $ShortCommit = $Commit.Substring(0, 12)
     if ($Channel -eq 'dev') {
-        $Id = "dev-$ShortCommit"; $AppLabel = 'ChxChx Studio Dev'; $LauncherName = 'chxchx-studio-dev.cmd'
+        $Id = "dev-$ShortCommit"; $AppLabel = 'ChxStudio Dev'; $LauncherName = 'chxstudio-dev.cmd'
     } else {
-        $Id = "stable-$ManifestVersion"; $AppLabel = 'ChxChx Studio'; $LauncherName = 'chxchx-studio.cmd'
+        $Id = "stable-$ManifestVersion"; $AppLabel = 'ChxStudio'; $LauncherName = 'chxstudio-gui.cmd'
     }
     if (Test-Path -LiteralPath $AppParent -PathType Container) {
         $MsiInstalls = @(Get-ChildItem -LiteralPath $AppParent -Directory -Filter "$Channel-*" -Force | Where-Object {
@@ -276,20 +276,20 @@ try {
     }
     if ($CliOnly) { $AppRoot = Join-Path $CliParent $Id } else { $AppRoot = Join-Path $AppParent $Id }
     $Launcher = Join-Path $ShimDir $LauncherName
-    $Shim = Join-Path $ShimDir 'chxchx-tech.cmd'
+    $Shim = Join-Path $ShimDir 'chxstudio.cmd'
     $StartMenu = Join-Path $StartMenuDir "$AppLabel.lnk"
     $AdapterBinary = Join-Path $AppRoot '.venv\Scripts\chxchx-agent-adapter.exe'
     $Python = Join-Path $AppRoot '.venv\Scripts\python.exe'
-    $AppBinary = Join-Path $AppRoot 'bin\chxchx-studio.exe'
+    $AppBinary = Join-Path $AppRoot 'bin\chxstudio-gui.exe'
 
     # ---- Comprobaciones previas: no se pisa nada ajeno --------------------------------------------------------------------
-    $LauncherMarks = @('CHXCHX_STUDIO_LAUNCHER', 'CHXCHX_STUDIO_DEV_LAUNCHER')
+    $LauncherMarks = @('CHXSTUDIO_STUDIO_LAUNCHER', 'CHXSTUDIO_STUDIO_DEV_LAUNCHER')
     if (-not $CliOnly -and (Test-Path -LiteralPath $Launcher) -and -not (Test-ManagedFile $Launcher $LauncherMarks)) {
-        throw "Ya existe $Launcher y no está administrado por ChxChx. No lo sobrescribí."
+        throw "Ya existe $Launcher y no está administrado por ChxStudio. No lo sobrescribí."
     }
     if ($Update) {
-        $Existing = if ($CliOnly) { Test-ManagedFile $Shim @('CHXCHX_CLI_SHIM') } else { (Test-ManagedFile $Launcher $LauncherMarks) -or (Test-ManagedFile $LegacyLauncher @('CHXCHX_STUDIO_DEV_LAUNCHER')) }
-        if (-not $Existing) { throw '-Update requiere una instalación previa administrada por ChxChx.' }
+        $Existing = if ($CliOnly) { Test-ManagedFile $Shim @('CHXSTUDIO_CLI_SHIM') } else { (Test-ManagedFile $Launcher $LauncherMarks) -or (Test-ManagedFile $LegacyLauncher @('CHXSTUDIO_STUDIO_DEV_LAUNCHER')) }
+        if (-not $Existing) { throw '-Update requiere una instalación previa administrada por ChxStudio.' }
     }
     if (-not $CliOnly -and (Test-Path -LiteralPath $StartMenu)) {
         $ExistingShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($StartMenu)
@@ -305,7 +305,7 @@ try {
         }
         $Marker = Join-Path $AppRoot '.chxchx-managed'
         if (-not (Test-Path -LiteralPath $Marker -PathType Leaf)) {
-            throw "La ruta $AppRoot ya existe y no está administrada por ChxChx. No la modifiqué."
+            throw "La ruta $AppRoot ya existe y no está administrada por ChxStudio. No la modifiqué."
         }
         $ExistingCommit = (Get-Content -LiteralPath $Marker -Raw).Trim()
         if ($ExistingCommit -and $ExistingCommit -ne $Commit) {
@@ -318,7 +318,7 @@ try {
     }
 
     # ---- Descarga y verificación ----------------------------------------------------------------------------------------------------
-    if ($Channel -eq 'dev') { Write-Note "Preview $ManifestVersion ($ShortCommit) · $Platform" } else { Write-Note "ChxChx $ManifestVersion (canal estable) · $Platform" }
+    if ($Channel -eq 'dev') { Write-Note "Preview $ManifestVersion ($ShortCommit) · $Platform" } else { Write-Note "ChxStudio $ManifestVersion (canal estable) · $Platform" }
     $WheelPath = Join-Path $TempRoot $WheelName
     $ToolsArchivePath = Join-Path $TempRoot $ToolsArchive
     Invoke-WebRequest -UseBasicParsing -Uri "$Base/${WheelName}?t=$CacheBuster" -OutFile $WheelPath
@@ -371,24 +371,24 @@ try {
         if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
         New-Item -ItemType Directory -Path $Stage | Out-Null
         Expand-Archive -LiteralPath $PackagePath -DestinationPath $Stage
-        $ExpectedBinary = Join-Path $Stage 'bin\chxchx-studio.exe'
+        $ExpectedBinary = Join-Path $Stage 'bin\chxstudio-gui.exe'
         if (-not (Test-Path -LiteralPath $ExpectedBinary -PathType Leaf)) {
             $PackageRoots = @(Get-ChildItem -LiteralPath $Stage -Directory | Where-Object {
-                Test-Path -LiteralPath (Join-Path $_.FullName 'bin\chxchx-studio.exe') -PathType Leaf
+                Test-Path -LiteralPath (Join-Path $_.FullName 'bin\chxstudio-gui.exe') -PathType Leaf
             })
-            if ($PackageRoots.Count -ne 1) { throw 'El ZIP no contiene una raíz reconocible con bin\chxchx-studio.exe.' }
+            if ($PackageRoots.Count -ne 1) { throw 'El ZIP no contiene una raíz reconocible con bin\chxstudio-gui.exe.' }
             foreach ($Child in Get-ChildItem -LiteralPath $PackageRoots[0].FullName -Force) {
                 Move-Item -LiteralPath $Child.FullName -Destination $Stage
             }
             Remove-Item -LiteralPath $PackageRoots[0].FullName -Force
         }
-        if (-not (Test-Path -LiteralPath $ExpectedBinary -PathType Leaf)) { throw 'El ZIP no contiene bin\chxchx-studio.exe.' }
+        if (-not (Test-Path -LiteralPath $ExpectedBinary -PathType Leaf)) { throw 'El ZIP no contiene bin\chxstudio-gui.exe.' }
         Write-Marker $Stage
         Move-Item -LiteralPath $Stage -Destination $AppRoot
         $Stage = $null
     }
 
-    # ---- Comando chxchx-tech (entorno aislado con uv) ------------------------------------------------------------------------------------
+    # ---- Comando chxstudio (entorno aislado con uv) ------------------------------------------------------------------------------------
     # El release aporta uv y los wheels; la instalación de Basic Memory y Serena no usa red.
     $PreviousErrorActionPreference = $ErrorActionPreference
     $PreviousPath = $env:PATH
@@ -416,7 +416,7 @@ try {
         $env:UV_TOOL_BIN_DIR = $ToolBin
         $env:PATH = "$ToolBin;$(Split-Path -Parent $UvPath);$PreviousPath"
         Write-Note 'Instalando o actualizando Basic Memory y Serena desde el bundle offline...'
-        & (Join-Path $AppRoot 'bin\chxchx-tech.exe') tools install --bundle $ToolsBundle
+        & (Join-Path $AppRoot 'bin\chxstudio.exe') tools install --bundle $ToolsBundle
         if ($LASTEXITCODE -ne 0) { throw 'No se pudieron instalar o actualizar Basic Memory y Serena desde el bundle offline.' }
         Add-UserPath $ToolBin
     } finally {
@@ -433,26 +433,26 @@ try {
         Move-Item -LiteralPath $Tmp -Destination $Path -Force
     }
     if (-not $CliOnly) {
-        $Marks = @("rem CHXCHX_STUDIO_LAUNCHER channel=$Channel")
-        if ($Channel -eq 'dev') { $Marks += 'rem CHXCHX_STUDIO_DEV_LAUNCHER' }
+        $Marks = @("rem CHXSTUDIO_STUDIO_LAUNCHER channel=$Channel")
+        if ($Channel -eq 'dev') { $Marks += 'rem CHXSTUDIO_STUDIO_DEV_LAUNCHER' }
         Write-Cmd $Launcher (@('@echo off') + $Marks + @(
             "set `"APP_ROOT=$AppRoot`"",
             'set "CHXCHX_AGENT_ADAPTER=%APP_ROOT%\.venv\Scripts\chxchx-agent-adapter.exe"',
-            '"%APP_ROOT%\bin\chxchx-studio.exe" %*'))
+            '"%APP_ROOT%\bin\chxstudio-gui.exe" %*'))
     }
     # Cada comando va a su binario Rust del paquete, que encuentra el servicio de agentes por esta variable.
     function Write-Shim([string]$Path, [string]$Binary) {
         if (-not ($Binary -and (Test-Path -LiteralPath $Binary -PathType Leaf))) { throw "El paquete no contiene el ejecutable de $Path." }
-        Write-Cmd $Path @('@echo off', 'rem CHXCHX_CLI_SHIM', "set `"CHXCHX_AGENT_ADAPTER=$AdapterBinary`"", "`"$Binary`" %*")
+        Write-Cmd $Path @('@echo off', 'rem CHXSTUDIO_CLI_SHIM', "set `"CHXCHX_AGENT_ADAPTER=$AdapterBinary`"", "`"$Binary`" %*")
     }
     $CommandBinaries = @()
     if (-not $CliOnly) {
-        foreach ($Binary in @(Get-ChildItem -LiteralPath (Join-Path $AppRoot 'bin') -File -Filter 'chxchx*.exe' | Where-Object {
-            $_.Name -notin @('chxchx-studio.exe', 'chxchx-installer.exe', 'chxchx-agent-adapter.exe')
+        foreach ($Binary in @(Get-ChildItem -LiteralPath (Join-Path $AppRoot 'bin') -File -Filter 'chxstudio*.exe' | Where-Object {
+            $_.Name -notin @('chxstudio-gui.exe', 'chxstudio-installer.exe', 'chxchx-agent-adapter.exe')
         })) {
             $CommandBinaries += [pscustomobject]@{ Name = [IO.Path]::GetFileNameWithoutExtension($Binary.Name); Path = $Binary.FullName }
         }
-        foreach ($RequiredName in @('chxchx-tech', 'chxchx')) {
+        foreach ($RequiredName in @('chxstudio')) {
             if ($CommandBinaries.Name -notcontains $RequiredName) {
                 throw "El paquete no contiene el ejecutable $RequiredName."
             }
@@ -461,8 +461,8 @@ try {
     $ShimNote = ''
     foreach ($Command in $CommandBinaries) {
         $CommandShim = Join-Path $ShimDir "$($Command.Name).cmd"
-        if ((Test-Path -LiteralPath $CommandShim) -and -not (Test-ManagedFile $CommandShim @('CHXCHX_CLI_SHIM'))) {
-            $ShimNote = ("$ShimNote Ya existe $CommandShim y no es de ChxChx; no lo reemplacé.").Trim()
+        if ((Test-Path -LiteralPath $CommandShim) -and -not (Test-ManagedFile $CommandShim @('CHXSTUDIO_CLI_SHIM'))) {
+            $ShimNote = ("$ShimNote Ya existe $CommandShim y no es de ChxStudio; no lo reemplacé.").Trim()
             continue
         }
         Write-Shim $CommandShim $Command.Path
@@ -478,8 +478,8 @@ try {
         $Shortcut.Description = "$AppLabel $ManifestVersion"
         $Shortcut.WindowStyle = 7
         $Shortcut.Save()
-        # El acceso antiguo (preview anterior) apuntaba al launcher de la carpeta raíz: se retira si era de ChxChx.
-        if (Test-ManagedFile $LegacyLauncher @('CHXCHX_STUDIO_DEV_LAUNCHER')) { Remove-Item -LiteralPath $LegacyLauncher -Force }
+        # El acceso antiguo (preview anterior) apuntaba al launcher de la carpeta raíz: se retira si era de ChxStudio.
+        if (Test-ManagedFile $LegacyLauncher @('CHXSTUDIO_STUDIO_DEV_LAUNCHER')) { Remove-Item -LiteralPath $LegacyLauncher -Force }
     }
 
     # ---- Una copia del instalador y la entrada en "Aplicaciones instaladas" para poder desinstalar -----------------------------------------
@@ -500,7 +500,7 @@ try {
     if ($Registered) {
         New-Item -Path $ArpKey -Force | Out-Null
         $Arp = @{
-            DisplayName = $AppLabel; DisplayVersion = $ManifestVersion; Publisher = 'ChxChx Tech Lead'
+            DisplayName = $AppLabel; DisplayVersion = $ManifestVersion; Publisher = 'ChxStudio Tech Lead'
             InstallLocation = $AppRoot; DisplayIcon = $AppBinary; NoModify = 1; NoRepair = 1
             UninstallString = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $InstallerDir 'install.ps1')`" -Uninstall"
         }
@@ -516,9 +516,9 @@ try {
     }
 
     Write-Note ''
-    Write-Note "ChxChx $ManifestVersion quedó instalado."
+    Write-Note "ChxStudio $ManifestVersion quedó instalado."
     if (-not $CliOnly) { Write-Note "Abre Studio desde el menú Inicio ($AppLabel) o con: $($LauncherName -replace '\.cmd$', '') C:\ruta\al\proyecto" }
-    Write-Note 'Comando: chxchx-tech doctor   (abre una terminal nueva si aún no lo encuentra)'
+    Write-Note 'Comando: chxstudio doctor   (abre una terminal nueva si aún no lo encuentra)'
     if ($ShimNote) { Write-Warn $ShimNote }
     if (-not $CliOnly) { Write-Note 'Este instalador y sus ejecutables no están firmados; Windows puede mostrar SmartScreen la primera vez ("Más información" > "Ejecutar de todas formas").' }
     Write-Note 'Para desinstalar: "Aplicaciones instaladas" de Windows, o install.ps1 -Uninstall'

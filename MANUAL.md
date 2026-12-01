@@ -1,4 +1,4 @@
-# Manual técnico de ChxChx
+# Manual técnico de ChxStudio
 
 Detalle de capacidades, seguridad y decisiones del producto. Para una visión general, empieza por el [README](README.md).
 La versión es `0.6.3` (la línea 0.6 es el producto Rust); reemplaza a la instalación 0.5.x al actualizar.
@@ -9,32 +9,32 @@ En un chat de Codex, `/plan` activa el modo plan: planeas con un modelo y otro e
 
 **Claude:** `/plan` planea con `opus` en `high`, siempre en solo lectura, y al terminar dice «Plan listo». Con «adelante» (o `/desarrollar`) todo el desarrollo sigue con `sonnet` en `medium`, con los permisos del chat; `/planear` vuelve a planear. La barra de uso muestra lo que gastó cada modelo (Codex no informa el costo en dólares, solo los tokens) y, mientras un turno de Claude o de Codex corre, «En curso» con lo que lleva usado (el costo en dólares llega al terminar).
 
-Para usar otros modelos, crea `<carpeta de ChxChx>/model-route/model-route.json`, por ejemplo `{"writer_model": "gpt-6-luna", "writer_deep_effort": "max", "claude_developer_effort": "high"}`. Lo que falte conserva su valor; los esfuerzos válidos son low, medium, high, xhigh, max y ultra.
+Para usar otros modelos, crea `<carpeta de ChxStudio>/model-route/model-route.json`, por ejemplo `{"writer_model": "gpt-6-luna", "writer_deep_effort": "max", "claude_developer_effort": "high"}`. Lo que falte conserva su valor; los esfuerzos válidos son low, medium, high, xhigh, max y ultra.
 
 ## Carpeta de datos
 
-Por defecto ChxChx guarda sus datos en `~/.chxchx-tech-lead/`. Para usar otra (otro disco, una carpeta sincronizada):
+Por defecto ChxStudio guarda sus datos en `~/.chxstudio/`. Para usar otra (otro disco, una carpeta sincronizada):
 
 ```bash
-chxchx-tech node stop
-chxchx-tech connection data-folder --to /ruta/nueva          # vista previa
-chxchx-tech connection data-folder --to /ruta/nueva --apply  # copia, comprueba y cambia
-chxchx-tech connection data-folder --back                    # vuelve a la original
+chxstudio node stop
+chxstudio connection data-folder --to /ruta/nueva          # vista previa
+chxstudio connection data-folder --to /ruta/nueva --apply  # copia, comprueba y cambia
+chxstudio connection data-folder --back                    # vuelve a la original
 ```
 
-La carpeta nueva debe estar vacía o no existir. Es una copia: la original no se toca y la borras tú cuando todo funcione. Reinicia Studio y el nodo después. En Studio está en Ajustes → Carpeta de datos. Si defines `CHXCHX_TECH_HOME`, esa variable manda.
+La carpeta nueva debe estar vacía o no existir. Es una copia: la original no se toca y la borras tú cuando todo funcione. Reinicia Studio y el nodo después. En Studio está en Ajustes → Carpeta de datos. Si defines `CHXSTUDIO_HOME`, esa variable manda.
 
 ## Capacidades compartidas actuales
 
 `project-overview` lee una ruta de proyecto y entrega el mismo DTO a CLI, TUI y
 Studio. Incluye marcadores, stacks, lenguajes, gestores, infraestructura y perfil
-resuelto; lee si el TOML de `.ai/chxchx-tech.toml` se puede parsear, su versión,
+resuelto; lee si el TOML de `.ai/chxstudio.toml` se puede parsear, su versión,
 compatibilidad estructural inicial y trust local. Comprueba límites de recursos,
 comandos declarados y que sus directorios de trabajo permanezcan dentro del
 proyecto; no ejecuta comandos. El detector omite carpetas de dependencias/build como
 el legado y carga perfiles incluidos más los locales en
-`$CHXCHX_TECH_HOME/profiles/` (o `~/.chxchx-tech-lead/profiles/`). No valida aún
-el esquema ChxChx completo, inicia procesos ni modifica archivos.
+`$CHXSTUDIO_HOME/profiles/` (o `~/.chxstudio/profiles/`). No valida aún
+el esquema ChxStudio completo, inicia procesos ni modifica archivos.
 Su JSON es `chxchx.project-overview` v1 y está en `schemas/`.
 
 `init [PATH]` previsualiza la inicialización completa; `--minimal` prepara solo
@@ -71,7 +71,7 @@ misma clave devuelve el trabajo existente en lugar de crear otro. La respuesta s
 muestra en vivo y la conversación queda en `.ai/chat-state/`, igual que en
 Studio, que la retoma al abrirlo. Sin nadie que apruebe, cada permiso o pregunta
 del agente se rechaza y se anota en el trabajo; las aprobaciones remotas llegan
-con el nodo. Los trabajos se guardan en `$CHXCHX_TECH_HOME/jobs/`. Si el comando
+con el nodo. Los trabajos se guardan en `$CHXSTUDIO_HOME/jobs/`. Si el comando
 se corta, el trabajo queda `interrupted` con su historial, y nada lo reanuda solo.
 `jobs list [--json]` y `jobs show ID [--events] [--json]` los consultan sin
 modificarlos. Si `jobs run` se corta, el agente puede seguir vivo hasta terminar
@@ -81,14 +81,14 @@ Cancelar de forma limpia un trabajo en curso llega con el nodo (H2).
 
 ### Nodo local (feature `node`, en desarrollo)
 
-`chxchx-tech node start [--port 47821]` levanta el nodo en primer plano. Solo se
+`chxstudio node start [--port 47821]` levanta el nodo en primer plano. Solo se
 compila con `--features node` y todavía no entra en los instaladores. El nodo
 administra los trabajos de este usuario. Mientras corre, `jobs run` lo indica y
 pide usar su API. Escucha **solo en `127.0.0.1`**: rechaza toda petición cuyo
 `Host` u `Origin` no sea `127.0.0.1` o `localhost` en su puerto, lo que protege
 contra páginas web que intenten llamarlo y contra el DNS rebinding. Todas las
 rutas, salvo `GET /api/v1/health`, piden el token de
-`$CHXCHX_TECH_HOME/node/token` (`Authorization: Bearer …`), un archivo `0600`
+`$CHXSTUDIO_HOME/node/token` (`Authorization: Bearer …`), un archivo `0600`
 dentro de una carpeta `0700` que se crea una vez y se reutiliza. Rutas:
 `GET /api/v1/node`, `GET|POST /api/v1/jobs` (con cabecera `Idempotency-Key`
 opcional), `GET /api/v1/jobs/{id}`, `GET /api/v1/jobs/{id}/events?since=N`,
@@ -108,7 +108,7 @@ Al detenerse (Ctrl+C o `node stop`), el nodo cancela lo que esté en curso, espe
 hasta 10 s y borra `node.json`.
 
 **Dispositivos vinculados (H3).** Un celular u otro equipo no usa el token local:
-se vincula en la PC. `chxchx-tech node pair [--role reader|operator|admin]` crea un
+se vincula en la PC. `chxstudio node pair [--role reader|operator|admin]` crea un
 código de un solo uso (`XXXXX-XXXXX`, 5 min). El dispositivo lo envía a
 `POST /api/v1/pair` con un nombre (`{"code","name"}`) y recibe **su propio token,
 que se muestra una sola vez**. El nodo solo guarda su hash SHA-256 (también el del
@@ -132,16 +132,16 @@ su dueño, no pasa de 128 caracteres).
 
 **Tu identidad.** El nombre que se dibuja en letras de bloques, el lema, la imagen y el tema son tuyos.
 En Studio: Ajustes → Identidad (vista previa en vivo; «Elegir imagen…» abre el selector de archivos). En la
-línea de comandos: `chxchx-tech identity show`; `identity colors` lista los degradados y `identity set --colors sunset` pone uno; `identity set --name "ana dev" --tagline "mi taller" --avatar
+línea de comandos: `chxstudio identity show`; `identity colors` lista los degradados y `identity set --colors sunset` pone uno; `identity set --name "ana dev" --tagline "mi taller" --avatar
 foto.png --theme forest --accent "#f472b6" --web-theme studio` (añade `--dry-run` para ver cómo quedaría);
 `identity clear-avatar`; `identity reset`; `identity themes`. El nombre admite hasta 12 caracteres (letras sin
 tilde, números, espacio, `-` y `.`). Lo que cambies se ve en Studio y, al recargar, en la app web del teléfono;
-nada se borra (lo anterior queda como `.bak` en la carpeta `identity` de ChxChx). `--web-theme auto` hace que la
+nada se borra (lo anterior queda como `.bak` en la carpeta `identity` de ChxStudio). `--web-theme auto` hace que la
 app web siga al dispositivo (claro u oscuro) y `studio` que use tu tema de Studio; el color de resalte se aplica
 en los dos casos.
 
-**Manager (H6).** `chxchx-tech manager status` dice qué tiene la máquina y `manager plan`
-qué falta; `manager apply [--dry-run]` hace solo lo que es de ChxChx. `manager watch` mantiene vivos
+**Manager (H6).** `chxstudio manager status` dice qué tiene la máquina y `manager plan`
+qué falta; `manager apply [--dry-run]` hace solo lo que es de ChxStudio. `manager watch` mantiene vivos
 el nodo y el servicio de agentes (si algo se cae 3 veces en una hora, se detiene y lo explica) y
 `manager recover [--dry-run]` repara copias viejas o rotas del servicio. `manager update` busca una
 versión firmada más nueva y `--apply` la instala (solo Linux; espera a que no haya trabajos y guarda
@@ -154,12 +154,12 @@ En Ajustes → *Nodo local* ves si el nodo corre, lo inicias o detienes, activas
 para los turnos del chat» (cerrar Studio no corta el turno; al reabrir lo recupera) y gestionas
 dispositivos: *Vincular un dispositivo* muestra un código de un solo uso y *Desvincular* pide
 confirmación. Para que el nodo arranque al iniciar sesión:
-`chxchx-tech node service install` (vista previa), `... install --apply`, `... restart [--apply]` (reinicia con el puerto de Conexión), `... status`,
+`chxstudio node service install` (vista previa), `... install --apply`, `... restart [--apply]` (reinicia con el puerto de Conexión), `... status`,
 `... uninstall --apply`. Es un servicio de tu usuario (nunca root); en Linux, para que corra sin
 sesión abierta, ejecuta tú `loginctl enable-linger`. macOS y Windows aún sin verificar.
 
 **Acceso desde tus dispositivos por Tailscale (H3).**
-`chxchx-tech node remote status|enable|disable` configura `tailscale serve` para que
+`chxstudio node remote status|enable|disable` configura `tailscale serve` para que
 el nodo, que solo escucha en `127.0.0.1`, responda también al nombre de tu máquina
 en la tailnet (`https://máquina.tailnet.ts.net/`). Como el resto del producto,
 `enable` y `disable` muestran una vista previa con el comando exacto y solo
@@ -183,7 +183,7 @@ sin red desde su service worker y, si cae la conexión, se reconecta y recupera 
 incluirla en el nodo: `scripts/build-remote.sh && cargo build --features node` (necesita
 `rustup target add wasm32-unknown-unknown` y `cargo install wasm-bindgen-cli` en la versión de
 `Cargo.lock`); sin ese paso el nodo funciona igual y su portada lo indica. La primera vez se
-vincula con el código de `chxchx-tech node pair` o, con el acceso remoto activado, escaneando el QR
+vincula con el código de `chxstudio node pair` o, con el acceso remoto activado, escaneando el QR
 que imprime (la dirección lleva el código tras la `#`, que no llega a ningún servidor). El acceso
 predeterminado es solo leer; «leer y editar» se elige en el chat o en Ajustes. Los avisos son
 locales (mientras la página viva): no hay notificaciones push. Pruebas de navegador en
@@ -195,18 +195,18 @@ Skills, Tech Packs y Mods están portados (CLI y Studio). El catálogo del legad
 con `--apply` (botón Confirmar en Studio):
 
 ```powershell
-chxchx-tech skills list .                      # ✓ habilitada, ★ recomendada
-chxchx-tech skills enable architecture testing --path . --apply
-chxchx-tech packs apply python-backend --path . --apply   # habilita todas sus skills
-chxchx-tech mods apply --path .                # sin nombres: los recomendados
-chxchx-tech mods remove chxchx-review-before-merge --path . --apply
+chxstudio skills list .                      # ✓ habilitada, ★ recomendada
+chxstudio skills enable architecture testing --path . --apply
+chxstudio packs apply python-backend --path . --apply   # habilita todas sus skills
+chxstudio mods apply --path .                # sin nombres: los recomendados
+chxstudio mods remove chxchx-review-before-merge --path . --apply
 ```
 
 Habilitar skills escribe `.ai/chxchx-skills.toml`, regenera `.ai/SKILLS.md` y el
 bloque administrado de `AGENTS.md` (backup previo; el texto manual se conserva).
 Los Mods se instalan como skills de agente en `.claude/skills/` y, si el proyecto
 usa Codex, también en `.agents/skills/`. Un archivo con el mismo nombre que no
-administra ChxChx nunca se sobrescribe ni se retira, y lo reemplazado queda en
+administra ChxStudio nunca se sobrescribe ni se retira, y lo reemplazado queda en
 `.ai/backups/claude-mods/`. La TUI aún no ofrece esta capacidad.
 
 ## Interfaz del Studio
@@ -280,7 +280,7 @@ credenciales y sin abrir ventanas.
 
 ## Persistencia del Studio
 
-El Studio guarda sus preferencias en `<CHXCHX_TECH_HOME>/studio-preferences.json`
+El Studio guarda sus preferencias en `<CHXSTUDIO_HOME>/studio-preferences.json`
 (escritura atómica, diferida 1,5 s tras el último cambio y al cerrar): tamaño de
 ventana, paneles visibles y sus tamaños, panel inferior, hasta 10 proyectos recientes
 y, por proyecto, pestañas abiertas, pestaña activa, carpetas expandidas, sección de
@@ -304,12 +304,12 @@ paridad automatizada completa ni QA en macOS/Linux.
 Desde la raíz del repositorio:
 
 ```powershell
-cargo run --no-default-features --features cli --bin chxchx-tech -- status . --json
-cargo run --no-default-features --features cli --bin chxchx-tech -- init .
-cargo run --no-default-features --features cli --bin chxchx-tech -- init . --apply
-cargo run --no-default-features --features cli,tui --bin chxchx-tech -- tui .
-cargo run --no-default-features --features cli,studio --bin chxchx-tech -- studio open .
-cargo run --no-default-features --features studio --bin chxchx-studio -- .
+cargo run --no-default-features --features cli --bin chxstudio -- status . --json
+cargo run --no-default-features --features cli --bin chxstudio -- init .
+cargo run --no-default-features --features cli --bin chxstudio -- init . --apply
+cargo run --no-default-features --features cli,tui --bin chxstudio -- tui .
+cargo run --no-default-features --features cli,studio --bin chxstudio -- studio open .
+cargo run --no-default-features --features studio --bin chxstudio-gui -- .
 ```
 
 ## Verificación de CI
@@ -330,7 +330,7 @@ contra `schemas/project-overview-v1.schema.json`.
 ## Agentes y terminal en Studio
 
 El panel **Agentes** (icono de destellos en la barra lateral, menú Ver → Agentes, chip en la barra de estado
-y tarjeta en Inicio) lista los agentes del proyecto —los de `workspace.agents` de `.ai/chxchx-tech.toml` y
+y tarjeta en Inicio) lista los agentes del proyecto —los de `workspace.agents` de `.ai/chxstudio.toml` y
 Claude Code, Codex y OpenCode que existan en el equipo— con su estado (disponible, instalado, en terminal) y
 abre cada uno en una pestaña del panel inferior. Requiere confianza local en el proyecto.
 
@@ -365,29 +365,29 @@ deduplica antes de agregarlas. OpenCode usa su CLI oficial con export sanitizado
 antiguas:
 
 ```bash
-chxchx-tech workspace memory-prune . --dry-run # previsualiza sin escribir
-chxchx-tech workspace memory-prune .            # aplica y guarda un backup fuera del proyecto
+chxstudio workspace memory-prune . --dry-run # previsualiza sin escribir
+chxstudio workspace memory-prune .            # aplica y guarda un backup fuera del proyecto
 ```
 
-El comando solo evalúa secciones que ChxChx marcó como capturas automáticas; mantiene las notas manuales y
+El comando solo evalúa secciones que ChxStudio marcó como capturas automáticas; mantiene las notas manuales y
 elimina entradas inválidas o duplicadas. Si la escritura falla, el original permanece respaldado en
-`$CHXCHX_TECH_HOME/backups/` (o `~/.chxchx-tech-lead/backups/`).
+`$CHXSTUDIO_HOME/backups/` (o `~/.chxstudio/backups/`).
 
 ## Windows
 
 Studio de Rust funciona en Windows 10/11 x64 sin instalar nada más que el propio binario
 (sin consola: usa el subsistema de ventanas y el icono va incrustado en el `.exe`).
 
-- **Descargar sin compilar:** cada push a la rama genera el artefacto `chxchx-rust-windows-x86_64`
-  (workflow *Rust product builds*, trabajo *windows-package*) con `chxchx-studio.exe`,
-  `chxchx-tech.exe` y `studio-rust.ps1`. Antes de publicarlo, CI abre el Studio 8 segundos sobre un
+- **Descargar sin compilar:** cada push a la rama genera el artefacto `chxstudio-rust-windows-x86_64`
+  (workflow *Rust product builds*, trabajo *windows-package*) con `chxstudio-gui.exe`,
+  `chxstudio.exe` y `studio-rust.ps1`. Antes de publicarlo, CI abre el Studio 8 segundos sobre un
   proyecto real y lee `status --json` con el CLI.
 - **Compilar desde el checkout:** `./scripts/studio-rust.ps1 [-Project C:\ruta] [-Debug]` compila
   y abre el Studio de Rust por su ruta explícita. Importa porque el Studio Qt instala un lanzador
-  con el mismo nombre (`chxchx-studio`) y, si está en el PATH, es el que se abriría.
+  con el mismo nombre (`chxstudio`) y, si está en el PATH, es el que se abriría.
 - **Si no abre nada:** Studio no tiene consola, así que los errores de arranque y los pánicos se
-  guardan en `%USERPROFILE%\.chxchx-tech-lead\logs\studio-startup.log` (o en
-  `%CHXCHX_TECH_HOME%\logs\`). Ahí está el motivo.
+  guardan en `%USERPROFILE%\.chxstudio\logs\studio-startup.log` (o en
+  `%CHXSTUDIO_HOME%\logs\`). Ahí está el motivo.
 - Primera compilación local: en una máquina de 8 núcleos tarda unos 40 minutos (las dependencias
   gráficas se optimizan incluso en `debug`); las siguientes son incrementales.
 
@@ -409,7 +409,7 @@ hasta 24 archivos; enlaces y archivos `.env*` quedan fuera del acceso/respaldo.
 También se puede abrir un archivo relativo al iniciar:
 
 ```powershell
-cargo run --bin chxchx-studio -- . README.md
+cargo run --bin chxstudio-gui -- . README.md
 ```
 
 Terminal abre un shell PTY/ConPTY solo tras conceder confianza local. La entrada
@@ -418,7 +418,7 @@ sesión. El parser VT mantiene la pantalla y permite cambiar filas/columnas desd
 el adapter; todavía faltan entrada interactiva completa, colores por celda,
 scrollback navegable y accesibilidad. Al salir se cierra la terminal local.
 
-La interfaz de Studio usa la marca ChxChx: `assets/brand/` contiene el isotipo y
+La interfaz de Studio usa la marca ChxStudio: `assets/brand/` contiene el isotipo y
 el logo pre-escalados desde `assets/` de la raíz, más el `.ico` que `build.rs`
 incrusta en el ejecutable de Windows (si falta el compilador de recursos, la
 compilación continúa con un aviso). Los tokens de color y tipografía viven en
@@ -437,15 +437,15 @@ del bridge completo `chxchx.project-status` v1 del producto legado.
 
 ## Conexión: puertos, origen de las versiones y rutas
 
-En **Studio → Ajustes → Conexión** (o con `chxchx-tech connection show|set|reset`) eliges lo que antes era fijo:
+En **Studio → Ajustes → Conexión** (o con `chxstudio connection show|set|reset`) eliges lo que antes era fijo:
 el puerto del nodo (47821), el puerto HTTPS de Tailscale (443), de dónde vienen las versiones y la clave pública
 con la que deben estar firmadas, y dónde está cada herramienta (`claude`, `codex`, `opencode`, `python`,
 `tailscale`) si no está en el PATH. Dejar un valor vacío es usar el de fábrica. Ejemplos:
 
 ```bash
-chxchx-tech connection set --tool codex=/opt/codex/bin/codex --dry-run   # solo muestra
-chxchx-tech connection set --https-port 8443
-chxchx-tech connection reset                                             # el archivo anterior queda como .bak
+chxstudio connection set --tool codex=/opt/codex/bin/codex --dry-run   # solo muestra
+chxstudio connection set --https-port 8443
+chxstudio connection reset                                             # el archivo anterior queda como .bak
 ```
 
 La clave de firma es siempre la parte **pública**; la privada no se pega en ningún sitio de la aplicación.

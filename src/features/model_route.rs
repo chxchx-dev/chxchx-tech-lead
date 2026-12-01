@@ -7,7 +7,7 @@
 //! switch happens between two turns of the same conversation.
 //!
 //! The two models and their efforts are the product's starting point; whoever wants others writes
-//! `<carpeta de ChxChx>/model-route/model-route.json` (a field left out keeps its default and
+//! `<carpeta de ChxStudio>/model-route/model-route.json` (a field left out keeps its default and
 //! anything invalid is ignored). Nothing here talks to a process: it is the rules, so they can be
 //! tested.
 

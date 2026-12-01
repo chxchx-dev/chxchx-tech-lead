@@ -1,6 +1,6 @@
 //! A minimal client for the local node, over plain HTTP/1.1 on loopback (standard library only).
 //!
-//! Used by `chxchx-tech node status|stop` and by Studio, which hands its chat turns to the node
+//! Used by `chxstudio node status|stop` and by Studio, which hands its chat turns to the node
 //! (H5). It only ever talks to `127.0.0.1`.
 
 use std::io::{Read, Write};

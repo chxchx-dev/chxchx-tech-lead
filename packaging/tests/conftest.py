@@ -29,7 +29,7 @@ spec.loader.exec_module(release_assets)
 
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082")
 FAKE_STUDIO = """#!/usr/bin/env bash
-echo "chxchx-studio {version} adapter=${{CHXCHX_AGENT_ADAPTER:-none}} args=$*"
+echo "chxstudio {version} adapter=${{CHXCHX_AGENT_ADAPTER:-none}} args=$*"
 """
 FAKE_UV = """#!/usr/bin/env bash
 # A stand-in for `uv`: a plain venv, and a `chxchx-agent-adapter` command that speaks `contract`.
@@ -90,15 +90,15 @@ def _executable(path: Path, text: str) -> Path:
 
 
 def _studio_tarball(path: Path, version: str) -> None:
-    top = f"chxchx-studio-{version}-Linux-x86_64"
+    top = f"chxstudio-{version}-Linux-x86_64"
     with tarfile.open(path, "w:gz") as archive:
         def add(name: str, data: bytes, mode: int = 0o644) -> None:
             info = tarfile.TarInfo(f"{top}/{name}")
             info.size, info.mode = len(data), mode
             archive.addfile(info, io.BytesIO(data))
-        add("bin/chxchx-studio", FAKE_STUDIO.format(version=version).encode(), 0o755)
-        for name in ("chxchx-tech", "chxchx", "chxchx-future"):
-            if name == "chxchx-tech":
+        add("bin/chxstudio-gui", FAKE_STUDIO.format(version=version).encode(), 0o755)
+        for name in ("chxstudio", "chxstudio-future"):
+            if name == "chxstudio":
                 command = (
                     '#!/usr/bin/env bash\n'
                     'if [ "$1 $2" = "tools install" ]; then\n'
@@ -106,12 +106,12 @@ def _studio_tarball(path: Path, version: str) -> None:
                     '  uv tool install -p 3.13 serena-agent\n'
                     '  exit $?\n'
                     'fi\n'
-                    f'echo "chxchx-tech {version} adapter=${{CHXCHX_AGENT_ADAPTER:-none}}"\n'
+                    f'echo "chxstudio {version} adapter=${{CHXCHX_AGENT_ADAPTER:-none}}"\n'
                 )
             else:
                 command = f'#!/usr/bin/env bash\necho "{name} {version} args=$*"\n'
             add(f"bin/{name}", command.encode(), 0o755)
-        add("share/icons/hicolor/256x256/apps/chxchx-studio.png", PNG)
+        add("share/icons/hicolor/256x256/apps/chxstudio.png", PNG)
         add("qt.conf", b"[Paths]\n")
 
 
@@ -188,7 +188,7 @@ def make_release(tmp_path: Path, server_root):
         label = f"{channel}-{version}-{commit[:6]}"
         root = tmp_path / f"repo-{label}"
         (root / "packaging").mkdir(parents=True)
-        (root / "Cargo.toml").write_text(f'[package]\nname = "chxchx-tech"\nversion = "{version}"\n', encoding="utf-8")
+        (root / "Cargo.toml").write_text(f'[package]\nname = "chxstudio"\nversion = "{version}"\n', encoding="utf-8")
         shutil.copy2(SCRIPTS / "install.sh", root / "packaging" / "install.sh")
         (root / "packaging" / "install.ps1").write_text("# placeholder\n", encoding="utf-8")
         downloads = tmp_path / f"downloads-{label}"
@@ -208,7 +208,7 @@ def make_release(tmp_path: Path, server_root):
         output = directory / label
         release_assets.stage(root=root, downloads=downloads, output=output, channel=channel, tag=tag, commit=commit)
         if corrupt:  # the manifest keeps the original checksum, so this download must be rejected
-            with (output / "chxchx-studio-ubuntu-x86_64.tar.gz").open("ab") as stream:
+            with (output / "chxstudio-ubuntu-x86_64.tar.gz").open("ab") as stream:
                 stream.write(b"tampered")
         return Release(output, version, commit, channel)
 
@@ -229,11 +229,11 @@ def sandbox(tmp_path: Path):
             self.base = ""
 
         def env(self, release: Release | None = None, **extra: str) -> dict[str, str]:
-            env = {key: value for key, value in os.environ.items() if not key.startswith(("CHXCHX_", "XDG_"))}
+            env = {key: value for key, value in os.environ.items() if not key.startswith(("CHXSTUDIO_", "XDG_"))}
             env.update(HOME=str(home), PATH=f"{fakebin}{os.pathsep}{os.environ['PATH']}", SHELL="/bin/bash", FAKE_PYTHON=sys.executable,
-                       CHXCHX_LINUX_FLAVOR="ubuntu")
+                       CHXSTUDIO_LINUX_FLAVOR="ubuntu")
             if release is not None:
-                env["CHXCHX_TEST_BASE"] = f"{self.base}/{release.name}"
+                env["CHXSTUDIO_TEST_BASE"] = f"{self.base}/{release.name}"
             env.update(extra)
             return env
 

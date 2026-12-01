@@ -496,11 +496,7 @@ pub(super) fn entries(menu: Menu, state: &Dashboard) -> Vec<Entry> {
                 "",
                 Message::Update(update::Event::Open),
             ),
-            item(
-                "Acerca de ChxChx Studio",
-                "",
-                Message::Shell(ShellEvent::About),
-            ),
+            item("Acerca de ChxStudio", "", Message::Shell(ShellEvent::About)),
         ],
     }
 }

@@ -87,7 +87,7 @@ pub fn step(
     if !breaker.allows(now) {
         return Outcome::Tripped(format!(
             "{} se cayó {MAX_RESTARTS} veces en la última hora y no lo vuelvo a levantar solo. \
-             Mira su registro, corrige la causa y vuelve a ejecutar `chxchx-tech manager watch`.",
+             Mira su registro, corrige la causa y vuelve a ejecutar `chxstudio manager watch`.",
             target.name()
         ));
     }

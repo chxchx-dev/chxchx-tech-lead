@@ -402,7 +402,7 @@ pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
     }
     if hive.cards.is_empty() && hive.decisions.is_empty() && hive.error.is_empty() {
         body = body.push(
-            text("Aún no hay tarjetas. Añade una, o importa un tablero con `chxchx-tech hive import-vyro`.")
+            text("Aún no hay tarjetas. Añade una, o importa un tablero con `chxstudio hive import-vyro`.")
                 .size(11)
                 .color(design::muted()),
         );

@@ -182,7 +182,7 @@ pub fn install_dir() -> Result<PathBuf, String> {
 
 /// The installed program answers with the version it should.
 pub fn answers_with(dir: &Path, version: &str) -> bool {
-    run_ok(&dir.join("chxchx-tech"), &["version"]).is_ok_and(|text| text.contains(version))
+    run_ok(&dir.join("chxstudio"), &["version"]).is_ok_and(|text| text.contains(version))
 }
 
 /// Downloads, checks and swaps in the release. `drain` is called right before the swap.
@@ -218,7 +218,7 @@ pub fn apply(
         return Err("No se pudo desempaquetar la actualización.".to_owned());
     }
     let new_bin = find_bin(&unpacked).ok_or("El paquete no trae la carpeta bin/.")?;
-    if !run_ok(&new_bin.join("chxchx-tech"), &["version"])
+    if !run_ok(&new_bin.join("chxstudio"), &["version"])
         .is_ok_and(|text| text.contains(&offer.manifest.version))
     {
         return Err(
@@ -234,7 +234,7 @@ fn find_bin(root: &Path) -> Option<PathBuf> {
         .ok()?
         .filter_map(Result::ok)
         .map(|entry| entry.path().join("bin"))
-        .find(|bin| bin.join("chxchx-tech").is_file())
+        .find(|bin| bin.join("chxstudio").is_file())
 }
 
 fn swap(
@@ -324,7 +324,7 @@ mod tests {
     }
 
     fn script(path: &Path, version: &str) {
-        std::fs::write(path, format!("#!/bin/sh\necho \"chxchx-tech {version}\"\n")).unwrap();
+        std::fs::write(path, format!("#!/bin/sh\necho \"chxstudio {version}\"\n")).unwrap();
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
 
@@ -337,27 +337,27 @@ mod tests {
     fn world(name: &str, new: &str, tamper: bool) -> World {
         let root = std::env::temp_dir().join(format!("chxchx-upd-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let pack = root.join("pack/chxchx-studio-linux/bin");
+        let pack = root.join("pack/chxstudio-linux/bin");
         std::fs::create_dir_all(&pack).unwrap();
-        script(&pack.join("chxchx-tech"), new);
+        script(&pack.join("chxstudio"), new);
         script(&pack.join("chxchx"), new);
         let served = root.join("served");
         std::fs::create_dir_all(&served).unwrap();
-        let archive = served.join("chxchx-studio-ubuntu-x86_64.tar.gz");
+        let archive = served.join("chxstudio-ubuntu-x86_64.tar.gz");
         assert!(
             Command::new("tar")
                 .arg("-czf")
                 .arg(&archive)
                 .arg("-C")
                 .arg(root.join("pack"))
-                .arg("chxchx-studio-linux")
+                .arg("chxstudio-linux")
                 .status()
                 .unwrap()
                 .success()
         );
         let digest = release::sha256_hex(&std::fs::read(&archive).unwrap());
         let manifest = format!(
-            "schema_version=1\nchannel=stable\ntag=v{new}\ncommit={}\nversion={new}\nasset.linux-ubuntu-x86_64=chxchx-studio-ubuntu-x86_64.tar.gz\nsha256.linux-ubuntu-x86_64={digest}\n",
+            "schema_version=1\nchannel=stable\ntag=v{new}\ncommit={}\nversion={new}\nasset.linux-ubuntu-x86_64=chxstudio-ubuntu-x86_64.tar.gz\nsha256.linux-ubuntu-x86_64={digest}\n",
             "a".repeat(40)
         );
         let signing = SigningKey::from_bytes(&[5; 32]);
@@ -372,7 +372,7 @@ mod tests {
         }
         let install = root.join("install");
         std::fs::create_dir_all(&install).unwrap();
-        script(&install.join("chxchx-tech"), "0.6.3");
+        script(&install.join("chxstudio"), "0.6.3");
         script(&install.join("chxchx"), "0.6.3");
         World {
             root,
@@ -400,7 +400,7 @@ mod tests {
         run_update(&w, &answers_with).unwrap();
         assert!(answers_with(&w.root.join("install"), "0.7.0"));
         let kept = run_ok(
-            &w.root.join("install/.update-backup/chxchx-tech"),
+            &w.root.join("install/.update-backup/chxstudio"),
             &["version"],
         )
         .unwrap();

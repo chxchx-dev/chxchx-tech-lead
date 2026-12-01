@@ -47,7 +47,7 @@ class LiveCodex:
     # -- driver interface -------------------------------------------------------------------------------------------------
     def start(self, prompt: str) -> None:
         self._prompt = prompt
-        self._request("initialize", {"clientInfo": {"name": "chxchx-studio", "title": "ChxChx Studio", "version": "1"}}, "init")
+        self._request("initialize", {"clientInfo": {"name": "chxstudio", "title": "ChxStudio", "version": "1"}}, "init")
 
     def handle(self, record: dict[str, Any]) -> list[Event]:
         if "method" in record and "id" in record:
@@ -188,7 +188,7 @@ class LiveCodex:
         if method == "mcpServer/elicitation/request":
             self._send({"id": record["id"], "result": {"action": "decline"}})
         else:
-            self._send({"id": record["id"], "error": {"code": -32601, "message": "No soportado por ChxChx Studio"}})
+            self._send({"id": record["id"], "error": {"code": -32601, "message": "No soportado por ChxStudio"}})
         return []
 
     @staticmethod

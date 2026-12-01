@@ -14,7 +14,7 @@ también ofrece un `app-server` JSON-RPC, todavía experimental.
 
 ## Decisión
 
-- Cada mensaje del usuario ejecuta un turno: `chxchx-tech agent chat AGENTE
+- Cada mensaje del usuario ejecuta un turno: `chxstudio agent chat AGENTE
   --prompt … [--session ID] --mode read-only|workspace-write`. Ese turno lanza
   una vez el modo estructurado del agente, que reanuda la sesión anterior. El
   prompt se envía por stdin; así se evita citar texto libre en los shims

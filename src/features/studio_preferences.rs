@@ -1,4 +1,4 @@
-//! Studio preferences and per-project session, persisted as JSON in the ChxChx home.
+//! Studio preferences and per-project session, persisted as JSON in the ChxStudio home.
 //!
 //! Mirrors what the Qt Studio kept in QSettings (recent projects, recent files, clean
 //! editor session, layout) without importing its registry. Nothing here grants trust,
@@ -331,7 +331,7 @@ pub fn load() -> LoadedPreferences {
         None => LoadedPreferences {
             preferences: Preferences::default(),
             warning: Some(
-                "No se pudo resolver CHXCHX_TECH_HOME; no se guardarán preferencias".into(),
+                "No se pudo resolver CHXSTUDIO_HOME; no se guardarán preferencias".into(),
             ),
             writable: false,
         },
@@ -339,7 +339,7 @@ pub fn load() -> LoadedPreferences {
 }
 
 pub fn save(preferences: &Preferences) -> Result<(), String> {
-    let home = application_home().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let home = application_home().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     save_to(&home, preferences)
 }
 

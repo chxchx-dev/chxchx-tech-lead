@@ -165,7 +165,7 @@ pub fn parse_serve(json: &str) -> Result<ServeConfig, String> {
 fn run(tailscale: &Path, args: &[&str]) -> Result<String, String> {
     // The one place that starts the CLI, so the rule is checked once: never `funnel`.
     if args.iter().any(|arg| arg.eq_ignore_ascii_case("funnel")) {
-        return Err("ChxChx nunca publica el nodo en Internet (Tailscale Funnel)".to_owned());
+        return Err("ChxStudio nunca publica el nodo en Internet (Tailscale Funnel)".to_owned());
     }
     let mut process = Command::new(tailscale);
     process.args(args).env("PATH", agent_path());
@@ -368,7 +368,7 @@ pub enum Disable {
 pub fn plan_disable(config: &ServeConfig, https_port: u16) -> Disable {
     match config.ports.get(&https_port) {
         None => Disable::NothingToRemove,
-        // What ChxChx configures is always a proxy to its own loopback port.
+        // What ChxStudio configures is always a proxy to its own loopback port.
         Some(Serving::Proxy(proxy)) if proxy.starts_with("http://127.0.0.1:") => {
             Disable::Remove { https_port }
         }

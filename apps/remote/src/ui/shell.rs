@@ -41,7 +41,7 @@ fn Shell() -> Element {
         Route::Settings => rsx! { Settings {} },
     };
     let title = match &route {
-        Route::Home => "ChxChx".to_owned(),
+        Route::Home => "ChxStudio".to_owned(),
         Route::Projects => "Proyectos".to_owned(),
         Route::Chat { .. } => "Conversación".to_owned(),
         Route::Jobs | Route::Job(_) => "Trabajos".to_owned(),
@@ -214,7 +214,7 @@ fn Pairing() -> Element {
             if from_qr { p { class: "muted", "El código vino del QR. Toca «Vincular» para confirmarlo." } }
             div { class: "card",
                 h3 { "¿Dónde saco el código?" }
-                p { class: "muted", "En Studio (Ajustes → Nodo local → «Vincular un dispositivo») o en tu PC con " code { "chxchx-tech node pair" } ". Vale 5 minutos y un solo uso. Puedes pegarlo entero: se reparte solo." }
+                p { class: "muted", "En Studio (Ajustes → Nodo local → «Vincular un dispositivo») o en tu PC con " code { "chxstudio node pair" } ". Vale 5 minutos y un solo uso. Puedes pegarlo entero: se reparte solo." }
             }
         }
     }

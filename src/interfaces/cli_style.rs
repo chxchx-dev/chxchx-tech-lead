@@ -165,7 +165,7 @@ impl Ui {
         format!("\x1b[{background}1;{}m {text} \x1b[0m", self.code(tone))
     }
 
-    /// The first line of a command: `◆ ChxChx · title` and the detail under it. When plain it is
+    /// The first line of a command: `◆ ChxStudio · title` and the detail under it. When plain it is
     /// the one line the command always printed (`plain`).
     pub fn heading(&self, plain: &str, title: &str, detail: &str) -> String {
         if !self.rich {
@@ -174,7 +174,7 @@ impl Ui {
         let mut text = format!(
             "\n  {} {}  {}",
             self.strong(Tone::Cyan, "◆"),
-            self.strong(Tone::Cyan, "ChxChx"),
+            self.strong(Tone::Cyan, "ChxStudio"),
             self.bold(title)
         );
         if !detail.is_empty() {
@@ -255,7 +255,7 @@ impl Ui {
         }
     }
 
-    /// The ChxChx banner with its colors fading from cyan to blue, one line per row.
+    /// The ChxStudio banner with its colors fading from cyan to blue, one line per row.
     pub fn banner(&self) -> Vec<String> {
         BANNER
             .iter()

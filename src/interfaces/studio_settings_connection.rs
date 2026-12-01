@@ -138,7 +138,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
             let Some(home) = super::identity::home() else {
                 say(
                     state,
-                    "No se pudo resolver la carpeta de ChxChx".into(),
+                    "No se pudo resolver la carpeta de ChxStudio".into(),
                     true,
                 );
                 return Task::none();
@@ -159,7 +159,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
         }
         Event::Reset => {
             let result = super::identity::home()
-                .ok_or("No se pudo resolver la carpeta de ChxChx".to_owned())
+                .ok_or("No se pudo resolver la carpeta de ChxStudio".to_owned())
                 .and_then(|home| connection::reset_in(&home));
             match result {
                 Ok(()) => {
@@ -324,7 +324,7 @@ mod tests {
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
         let dir = std::env::temp_dir().join(format!(
-            "chxchx-studio-connection-{name}-{}",
+            "chxstudio-connection-{name}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

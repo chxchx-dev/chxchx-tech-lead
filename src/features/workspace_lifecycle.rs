@@ -126,7 +126,7 @@ pub fn resume(root: &Path, dry_run: bool) -> Result<WorkspaceAction, String> {
 }
 
 fn read_workspace_config(root: &Path) -> Result<Value, String> {
-    let path = root.join(".ai/chxchx-tech.toml");
+    let path = crate::features::project_config_path::path(root);
     let contents = match fs::read_to_string(path) {
         Ok(contents) => contents,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Value::Null),

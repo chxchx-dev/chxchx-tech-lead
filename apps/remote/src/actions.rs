@@ -23,7 +23,7 @@ pub fn fail(error: HttpError) -> String {
     error.message
 }
 
-/// Links this device with a code from the PC (`chxchx-tech node pair`).
+/// Links this device with a code from the PC (`chxstudio node pair`).
 pub async fn pair(code: String, name: String) -> Result<(), String> {
     let request = PairRequest { code, name };
     let linked: PairResponse = net::post("/api/v1/pair", None, &request, None)
@@ -172,7 +172,10 @@ pub async fn ingest(event: JobEvent) {
         return;
     }
     if asks {
-        net::notify("ChxChx necesita tu respuesta", &model::clip(&summary, 120));
+        net::notify(
+            "ChxStudio necesita tu respuesta",
+            &model::clip(&summary, 120),
+        );
     }
     if let Some(state) = state
         && state.is_terminal()
@@ -181,7 +184,7 @@ pub async fn ingest(event: JobEvent) {
         // The result and the error are on the job, not in its events.
         if let Ok(job) = net::get::<Job>(&format!("/api/v1/jobs/{id}"), &token).await {
             net::notify(
-                "ChxChx",
+                "ChxStudio",
                 &format!(
                     "{}: {}",
                     model::describe(&job.spec),

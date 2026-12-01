@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Compila y abre el ChxChx Studio de Rust desde este checkout (Windows).
+    Compila y abre el ChxStudio de Rust desde este checkout (Windows).
 .DESCRIPTION
     El Studio Qt heredado instala un lanzador con el mismo nombre (`chxchx-studio`); este
     script ejecuta el binario de Rust por su ruta explícita para que nunca se mezclen.
     Studio de Rust no abre consola: si no arranca, el motivo queda en
-    `%USERPROFILE%\.chxchx-tech-lead\logs\studio-startup.log`.
+    `%USERPROFILE%\.chxstudio\logs\studio-startup.log`.
 .PARAMETER Project
     Proyecto que se abre. Por defecto, la carpeta actual.
 .PARAMETER Debug
@@ -25,16 +25,16 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
     throw 'No se encontró cargo. Instala Rust desde https://rustup.rs y abre una terminal nueva.'
 }
 
-$cargoArgs = @('build', '--manifest-path', $manifest, '--bin', 'chxchx-studio')
+$cargoArgs = @('build', '--manifest-path', $manifest, '--bin', 'chxstudio-gui')
 if (-not $Debug) { $cargoArgs += '--release' }
 & cargo @cargoArgs
 if ($LASTEXITCODE -ne 0) { throw "cargo build falló (código $LASTEXITCODE)." }
 
-$binary = Join-Path $root "target\$profileName\chxchx-studio.exe"
+$binary = Join-Path $root "target\$profileName\chxstudio-gui.exe"
 if (-not (Test-Path $binary)) { throw "No se encontró $binary tras compilar." }
 
 Write-Host "Abriendo $binary"
-$installed = Get-Command chxchx-studio -ErrorAction SilentlyContinue
+$installed = Get-Command chxstudio -ErrorAction SilentlyContinue
 if ($installed) {
     Write-Host "Instalado en el PATH (puede ser el Studio Qt): $($installed.Source)"
 } else {

@@ -56,7 +56,7 @@ fn the_home_page_shows_the_project_its_state_and_the_first_steps() {
     let mut app = app("home");
     let text = screen(&mut app, 110, 40);
     for expected in [
-        "ChxChx",
+        "ChxStudio",
         "Inicio",
         "Proyecto",
         "Estado",

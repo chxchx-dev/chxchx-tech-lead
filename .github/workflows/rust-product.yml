@@ -51,14 +51,14 @@ jobs:
         run: scripts/build-remote.sh
       # No Studio: the node alone needs none of the window libraries.
       - name: Build the node with the client inside
-        run: cargo build --locked --no-default-features --features node --bin chxchx-tech
+        run: cargo build --locked --no-default-features --features node --bin chxstudio
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Test the client in a real browser
         working-directory: apps/remote/e2e
         env:
-          CHXCHX_BIN: ${{ github.workspace }}/target/debug/chxchx-tech
+          CHXSTUDIO_BIN: ${{ github.workspace }}/target/debug/chxstudio
         run: |
           npm ci
           npx playwright-core install --with-deps chromium
@@ -183,19 +183,19 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $bin = 'target/release'
-          foreach ($name in 'chxchx-tech.exe', 'chxchx-studio.exe') {
+          foreach ($name in 'chxstudio.exe', 'chxstudio-gui.exe') {
             if (-not (Test-Path "$bin/$name")) { throw "Falta $name tras compilar." }
           }
           # The CLI must read a project and print the versioned JSON contract.
-          $json = & "$bin/chxchx-tech.exe" status . --json
-          if ($LASTEXITCODE -ne 0) { throw "chxchx-tech status falló ($LASTEXITCODE)." }
+          $json = & "$bin/chxstudio.exe" status . --json
+          if ($LASTEXITCODE -ne 0) { throw "chxstudio status falló ($LASTEXITCODE)." }
           $overview = $json | ConvertFrom-Json
           if ($overview.schema -ne 'chxchx.project-overview') { throw "Contrato inesperado: $($overview.schema)" }
           # Studio has no console: it must stay open for a few seconds on a real project instead of exiting.
-          $studio = Start-Process -FilePath "$bin/chxchx-studio.exe" -ArgumentList '.' -PassThru
+          $studio = Start-Process -FilePath "$bin/chxstudio-gui.exe" -ArgumentList '.' -PassThru
           Start-Sleep -Seconds 8
           if ($studio.HasExited) {
-            $log = Join-Path $env:USERPROFILE '.chxchx-tech-lead/logs/studio-startup.log'
+            $log = Join-Path $env:USERPROFILE '.chxstudio/logs/studio-startup.log'
             if (Test-Path $log) { Get-Content $log }
             throw "Studio se cerró solo (código $($studio.ExitCode))."
           }
@@ -204,12 +204,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/release/chxchx-tech.exe, target/release/chxchx-studio.exe dist/
+          Copy-Item target/release/chxstudio.exe, target/release/chxstudio-gui.exe dist/
           Copy-Item scripts/studio-rust.ps1 dist/
-          Compress-Archive -Path dist/* -DestinationPath chxchx-rust-windows-x86_64.zip
+          Compress-Archive -Path dist/* -DestinationPath chxstudio-rust-windows-x86_64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: chxchx-rust-windows-x86_64
-          path: chxchx-rust-windows-x86_64.zip
+          name: chxstudio-rust-windows-x86_64
+          path: chxstudio-rust-windows-x86_64.zip
           retention-days: 14
 

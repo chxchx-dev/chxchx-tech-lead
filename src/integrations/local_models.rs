@@ -1378,7 +1378,7 @@ fn write_opencode(project: &Path, before: &str, after: &str) -> Result<Option<St
 
 fn backup_opencode(project: &Path, source: &Path) -> Result<String, String> {
     let home = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver el directorio de ChxChx para el backup")?;
+        .ok_or("No se pudo resolver el directorio de ChxStudio para el backup")?;
     let name = project.file_name().unwrap_or_default().to_string_lossy();
     use sha1::Digest as _;
     let digest = sha1::Sha1::digest(project.display().to_string().as_bytes())

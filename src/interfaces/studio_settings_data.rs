@@ -1,4 +1,4 @@
-//! Settings → Carpeta de datos: where ChxChx keeps its data. Changing it is a copy in two steps like
+//! Settings → Carpeta de datos: where ChxStudio keeps its data. Changing it is a copy in two steps like
 //! the command line: «Ver qué copiaría» checks the new folder and counts; only «Copiar y usar» does
 //! it. The folder in use now is never touched (it stays as the backup) and «Volver a la original»
 //! undoes the change. Studio and the node follow the new folder after restarting.
@@ -204,7 +204,7 @@ mod tests {
 
     fn plan() -> Plan {
         Plan {
-            from: "/home/a/.chxchx-tech-lead".into(),
+            from: "/home/a/.chxstudio".into(),
             to: "/data/chxchx".into(),
             files: 12,
             bytes: 2048,

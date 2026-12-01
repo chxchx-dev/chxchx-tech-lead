@@ -1,4 +1,4 @@
-//! `chxchx-tech connection`: how this installation reaches the world, chosen by the person: the
+//! `chxstudio connection`: how this installation reaches the world, chosen by the person: the
 //! node's port, the HTTPS port of Tailscale, where updates come from (and the public key they must
 //! be signed with) and where each tool lives. Every value has the product's own as the starting
 //! point; `reset` goes back to them and the replaced file stays as `.bak`.
@@ -41,7 +41,7 @@ pub(super) enum ConnectionCommand {
     },
     /// Vuelve a los valores de fábrica (el archivo anterior queda como `.bak`).
     Reset,
-    /// La carpeta donde ChxChx guarda sus datos: sin opciones la muestra; con `--to` enseña qué
+    /// La carpeta donde ChxStudio guarda sus datos: sin opciones la muestra; con `--to` enseña qué
     /// copiaría (y con `--apply` lo hace); con `--back` vuelve a la original.
     ///
     /// Es una copia, no un movimiento: la carpeta de ahora no se toca y queda como respaldo.

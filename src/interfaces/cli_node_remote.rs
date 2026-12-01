@@ -1,8 +1,8 @@
-//! `chxchx-tech node remote`: reach the node from the person's own devices over Tailscale.
+//! `chxstudio node remote`: reach the node from the person's own devices over Tailscale.
 //!
 //! Like every change in this product it previews first and only `--apply` confirms. `disable` is
 //! the way back: it stops the node answering to the Tailscale name and removes the `serve` proxy,
-//! but only a local proxy that ChxChx could have set.
+//! but only a local proxy that ChxStudio could have set.
 use crate::features::node_state;
 use crate::features::remote_access;
 use crate::integrations::tailscale::{self, Disable};
@@ -64,7 +64,7 @@ fn cli() -> Result<PathBuf, String> {
 }
 
 fn dir() -> Result<PathBuf, String> {
-    node_state::dir().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())
+    node_state::dir().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())
 }
 
 fn status() -> Result<(), String> {
@@ -73,7 +73,7 @@ fn status() -> Result<(), String> {
     let info = node_state::read_info(&dir);
     match &info {
         Some(info) => println!("Nodo: en marcha en 127.0.0.1:{}", info.port),
-        None => println!("Nodo: no está en marcha (`chxchx-tech node start`)"),
+        None => println!("Nodo: no está en marcha (`chxstudio node start`)"),
     }
     let tailscale = match cli() {
         Ok(path) => {
@@ -101,7 +101,7 @@ fn status() -> Result<(), String> {
         }
     }
     let Some(remote) = remote else {
-        println!("Acceso remoto: no activado (`chxchx-tech node remote enable`)");
+        println!("Acceso remoto: no activado (`chxstudio node remote enable`)");
         return Ok(());
     };
     println!("Acceso remoto: activado → {}", remote.url());
@@ -155,7 +155,7 @@ fn enable(https_port: u16, node_port: Option<u16>, apply: bool) -> Result<(), St
     println!(
         "              Cada dispositivo tiene que vincularse con un código (`node pair`) para hacer algo."
     );
-    println!("  Para deshacerlo: `chxchx-tech node remote disable --apply`.");
+    println!("  Para deshacerlo: `chxstudio node remote disable --apply`.");
     println!("Ten en cuenta:");
     println!(
         "  · Todos los dispositivos de tu tailnet podrán llegar al nodo (sin vincularse no ven nada)."
@@ -168,7 +168,7 @@ fn enable(https_port: u16, node_port: Option<u16>, apply: bool) -> Result<(), St
     );
     match &running {
         None => println!(
-            "  · El nodo no está en marcha: inícialo con `chxchx-tech node start` (puerto fijo {port})."
+            "  · El nodo no está en marcha: inícialo con `chxstudio node start` (puerto fijo {port})."
         ),
         Some(info) if info.port != crate::features::connection::node_port() => println!(
             "  · El nodo usa el puerto {}, elegido al azar: si lo reinicias con otro, repite este comando. \
@@ -179,13 +179,13 @@ fn enable(https_port: u16, node_port: Option<u16>, apply: bool) -> Result<(), St
         Some(_) => {}
     }
     if !apply {
-        println!("Para aplicar: `chxchx-tech node remote enable --apply`.");
+        println!("Para aplicar: `chxstudio node remote enable --apply`.");
         return Ok(());
     }
 
     remote_access::enable(&dir, &tailscale, &plan)?;
     println!("✓ Listo: {}", plan.url());
-    println!("Vincula tu celular: `chxchx-tech node pair` y abre esa dirección en él.");
+    println!("Vincula tu celular: `chxstudio node pair` y abre esa dirección en él.");
     Ok(())
 }
 
@@ -210,7 +210,7 @@ fn disable(apply: bool) -> Result<(), String> {
         ),
     }
     if !apply {
-        println!("Para aplicar: `chxchx-tech node remote disable --apply`.");
+        println!("Para aplicar: `chxstudio node remote disable --apply`.");
         return Ok(());
     }
     remote_access::disable(&dir, &tailscale, plan)?;

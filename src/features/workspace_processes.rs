@@ -58,7 +58,7 @@ pub struct Action {
 }
 
 pub fn configured(root: &Path) -> Result<Vec<ProcessSpec>, String> {
-    let path = root.join(".ai/chxchx-tech.toml");
+    let path = crate::features::project_config_path::path(root);
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -518,7 +518,7 @@ fn rotate_log(path: &Path) -> Result<(), String> {
 }
 fn state_path() -> PathBuf {
     crate::features::project_profiles::application_home()
-        .unwrap_or_else(|| std::env::temp_dir().join("chxchx-tech"))
+        .unwrap_or_else(|| std::env::temp_dir().join("chxstudio"))
         .join(STATE_FILE)
 }
 fn load_state(root: &Path) -> Result<Value, String> {
@@ -798,7 +798,7 @@ mod tests {
         let root =
             std::env::temp_dir().join(format!("chxchx-process-config-{}", std::process::id()));
         fs::create_dir_all(root.join(".ai")).unwrap();
-        fs::write(root.join(".ai/chxchx-tech.toml"), "version=2\n[workspace]\nname='demo'\n[[workspace.processes]]\nid='web'\ncommand=['npm','run','dev']\ncwd='.'\nport=3000\n").unwrap();
+        fs::write(root.join(".ai/chxstudio.toml"), "version=2\n[workspace]\nname='demo'\n[[workspace.processes]]\nid='web'\ncommand=['npm','run','dev']\ncwd='.'\nport=3000\n").unwrap();
         let specs = configured(&root).unwrap();
         assert_eq!(specs.len(), 1);
         assert_eq!(specs[0].id, "web");
@@ -810,7 +810,7 @@ mod tests {
         let root =
             std::env::temp_dir().join(format!("chxchx-process-escape-{}", std::process::id()));
         fs::create_dir_all(root.join(".ai")).unwrap();
-        fs::write(root.join(".ai/chxchx-tech.toml"), "version=2\n[workspace]\nname='demo'\n[[workspace.processes]]\nid='bad'\ncommand=['echo']\ncwd='../outside'\n").unwrap();
+        fs::write(root.join(".ai/chxstudio.toml"), "version=2\n[workspace]\nname='demo'\n[[workspace.processes]]\nid='bad'\ncommand=['echo']\ncwd='../outside'\n").unwrap();
         assert!(
             configured(&root)
                 .unwrap_err()

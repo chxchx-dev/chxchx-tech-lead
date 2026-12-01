@@ -1,7 +1,7 @@
 //! What the manager may fix on its own (ADR 0017, H6), and the loop that keeps things alive.
 //!
-//! The list is closed: restart a process ChxChx itself started (the node), remove copies of the
-//! agent service that ChxChx itself unpacked and are out of date, and unpack it again if the copy in
+//! The list is closed: restart a process ChxStudio itself started (the node), remove copies of the
+//! agent service that ChxStudio itself unpacked and are out of date, and unpack it again if the copy in
 //! use stopped answering. Nothing else is touched without the person asking: not their settings,
 //! not their projects, not other programs.
 
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 fn root() -> Result<PathBuf, String> {
-    application_home().ok_or_else(|| "No se pudo resolver la carpeta de ChxChx.".to_owned())
+    application_home().ok_or_else(|| "No se pudo resolver la carpeta de ChxStudio.".to_owned())
 }
 
 fn now() -> u64 {

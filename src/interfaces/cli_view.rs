@@ -6,7 +6,7 @@ use std::path::Path;
 
 pub(super) fn version(ui: &Ui) {
     if !ui.is_rich() {
-        println!("ChxChx Tech {}", env!("CARGO_PKG_VERSION"));
+        println!("ChxStudio Tech {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     println!();
@@ -218,7 +218,7 @@ pub(super) fn remember_failure(path: &Path, operation: &str, error: &str) {
 
 pub(super) fn errors(ui: &Ui, path: Option<&Path>, limit: usize) -> Result<(), String> {
     let home = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+        .ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     let found = crate::features::error_cache::list(&home, path, limit);
     if found.is_empty() {
         println!("No hay errores guardados.");
@@ -243,7 +243,7 @@ pub(super) fn report_error(
     message: &str,
 ) -> Result<(), String> {
     let home = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+        .ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     let root =
         std::fs::canonicalize(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let project = root
@@ -733,9 +733,9 @@ fn status_rich(ui: &Ui, o: &ProjectOverview) {
         );
     }
     if !o.workspace.config_exists {
-        println!("{}", ui.hint("Siguiente paso: `chxchx-tech init . --apply` prepara el proyecto (antes muestra la vista previa)."));
+        println!("{}", ui.hint("Siguiente paso: `chxstudio init . --apply` prepara el proyecto (antes muestra la vista previa)."));
     } else if !o.workspace.trusted {
-        println!("{}", ui.hint("Siguiente paso: `chxchx-tech workspace trust .` para permitir agentes y terminales aquí."));
+        println!("{}", ui.hint("Siguiente paso: `chxstudio workspace trust .` para permitir agentes y terminales aquí."));
     }
     println!();
 }

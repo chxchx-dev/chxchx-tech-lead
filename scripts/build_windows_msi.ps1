@@ -138,14 +138,14 @@ try {
     $Bin = Join-Path $Repository 'target\release'
     $BinDirectory = Join-Path $Payload 'bin'
     New-Item -ItemType Directory -Path $BinDirectory -Force | Out-Null
-    $CommandExecutables = @(Get-ChildItem -LiteralPath $Bin -File -Filter 'chxchx*.exe' | Where-Object {
-        $_.Name -notin @('chxchx-studio.exe', 'chxchx-installer.exe', 'chxchx-agent-adapter.exe')
+    $CommandExecutables = @(Get-ChildItem -LiteralPath $Bin -File -Filter 'chxstudio*.exe' | Where-Object {
+        $_.Name -notin @('chxstudio-gui.exe', 'chxstudio-installer.exe', 'chxchx-agent-adapter.exe')
     })
-    foreach ($Name in 'chxchx-studio.exe', 'chxchx-tech.exe', 'chxchx.exe') {
+    foreach ($Name in 'chxstudio-gui.exe', 'chxstudio.exe') {
         $Source = Join-Path $Bin $Name
         if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) { throw "Falta $Source." }
     }
-    Copy-Item -LiteralPath (Join-Path $Bin 'chxchx-studio.exe') -Destination $BinDirectory
+    Copy-Item -LiteralPath (Join-Path $Bin 'chxstudio-gui.exe') -Destination $BinDirectory
     foreach ($Executable in $CommandExecutables) {
         Copy-Item -LiteralPath $Executable.FullName -Destination $BinDirectory
     }
@@ -160,20 +160,20 @@ try {
     $Shims = Join-Path $Payload 'shims'
     New-Item -ItemType Directory -Path $Shims -Force | Out-Null
     $ChannelLabel = if ($Channel -eq 'dev') { 'dev' } else { 'stable' }
-    $LauncherName = if ($Channel -eq 'dev') { 'chxchx-studio-dev.cmd' } else { 'chxchx-studio.cmd' }
-    $LauncherMarks = @("rem CHXCHX_STUDIO_LAUNCHER channel=$ChannelLabel")
-    if ($Channel -eq 'dev') { $LauncherMarks += 'rem CHXCHX_STUDIO_DEV_LAUNCHER' }
+    $LauncherName = if ($Channel -eq 'dev') { 'chxstudio-dev.cmd' } else { 'chxstudio-gui.cmd' }
+    $LauncherMarks = @("rem CHXSTUDIO_STUDIO_LAUNCHER channel=$ChannelLabel")
+    if ($Channel -eq 'dev') { $LauncherMarks += 'rem CHXSTUDIO_STUDIO_DEV_LAUNCHER' }
     $LauncherLines = @('@echo off') + $LauncherMarks + @(
         'set "APP_ROOT=%~dp0.."',
         'set "CHXCHX_AGENT_ADAPTER=%APP_ROOT%\.venv\Scripts\chxchx-agent-adapter.exe"',
-        '"%APP_ROOT%\bin\chxchx-studio.exe" %*'
+        '"%APP_ROOT%\bin\chxstudio-gui.exe" %*'
     )
     [System.IO.File]::WriteAllLines((Join-Path $Shims $LauncherName), $LauncherLines, [System.Text.Encoding]::ASCII)
     foreach ($Executable in $CommandExecutables) {
         $Command = [IO.Path]::GetFileNameWithoutExtension($Executable.Name)
         $Lines = @(
             '@echo off',
-            'rem CHXCHX_CLI_SHIM',
+            'rem CHXSTUDIO_CLI_SHIM',
             'set "APP_ROOT=%~dp0.."',
             'set "CHXCHX_AGENT_ADAPTER=%APP_ROOT%\.venv\Scripts\chxchx-agent-adapter.exe"',
             '"%APP_ROOT%\bin\' + $Executable.Name + '" %*'
@@ -184,19 +184,19 @@ try {
     $Helper = Join-Path $ScriptsDirectory 'chxchx-agent-adapter.exe'
     & $Helper contract | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'El servicio de agentes incluido no responde a `contract`.' }
-    & (Join-Path $BinDirectory 'chxchx-tech.exe') --version | Out-Null
+    & (Join-Path $BinDirectory 'chxstudio.exe') --version | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'El CLI Rust no responde a --version.' }
     & $PythonExe -c 'import chxchx_agent_adapter; from importlib.metadata import version; print(version("chxchx-agent-adapter"))' | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'El runtime Python incluido no puede importar el servicio de agentes.' }
 
-    $Wxs = Join-Path $Work 'ChxChxStudio.wxs'
+    $Wxs = Join-Path $Work 'ChxStudio.wxs'
     & $Python.Source (Join-Path $Repository 'scripts\generate_windows_msi_wxs.py') `
         --payload $Payload --output $Wxs --project-root $Repository --channel $Channel --version $Version --commit $Commit
     if ($LASTEXITCODE -ne 0) { throw 'Falló la generación de la fuente WiX.' }
 
     $Output = Join-Path $Repository $OutputDirectory
     New-Item -ItemType Directory -Path $Output -Force | Out-Null
-    $Msi = Join-Path $Output 'chxchx-studio-windows-x86_64.msi'
+    $Msi = Join-Path $Output 'chxstudio-windows-x86_64.msi'
     Invoke-WixChecked -Arguments @(
         'build', $Wxs, '-arch', 'x64', '-d', "PayloadDir=$Payload",
         '-d', "ProjectRoot=$Repository", '-dcl', 'high', '-o', $Msi
@@ -226,7 +226,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falló la generación de la fuente WiX de actualización.' }
         $SmokeOutput = Join-Path $Repository 'dist/windows-msi-smoke-update'
         New-Item -ItemType Directory -Path $SmokeOutput -Force | Out-Null
-        $SmokeMsi = Join-Path $SmokeOutput 'chxchx-studio-windows-x86_64.msi'
+        $SmokeMsi = Join-Path $SmokeOutput 'chxstudio-windows-x86_64.msi'
         Invoke-WixChecked -Arguments @(
             'build', $Wxs, '-arch', 'x64', '-d', "PayloadDir=$Payload",
             '-d', "ProjectRoot=$Repository", '-dcl', 'high', '-o', $SmokeMsi

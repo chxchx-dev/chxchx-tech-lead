@@ -7,8 +7,8 @@ $ErrorActionPreference = 'Stop'
 $metadataJson = & cargo metadata --no-deps --format-version 1
 if ($LASTEXITCODE -ne 0) { throw "cargo metadata falló ($LASTEXITCODE)." }
 $metadata = $metadataJson | ConvertFrom-Json
-$version = ($metadata.packages | Where-Object name -eq 'chxchx-tech' | Select-Object -First 1).version
-if (-not $version) { throw 'No se encontró la versión del paquete chxchx-tech.' }
+$version = ($metadata.packages | Where-Object name -eq 'chxstudio' | Select-Object -First 1).version
+if (-not $version) { throw 'No se encontró la versión del paquete chxstudio.' }
 $numericVersion = ($version -split '[+-]', 2)[0]
 $expectedFileVersion = $numericVersion
 
@@ -36,7 +36,7 @@ if (Test-Path -LiteralPath $vswhere) {
 if (-not $dumpbin) { throw 'No se encontró dumpbin.exe para verificar las dependencias de runtime.' }
 
 $directory = (Resolve-Path -LiteralPath $BinDirectory).Path
-$names = @('chxchx-studio.exe', 'chxchx-tech.exe', 'chxchx.exe')
+$names = @('chxstudio-gui.exe', 'chxstudio.exe', 'chxchx.exe')
 if (Test-Path -LiteralPath (Join-Path $directory 'chxchx-agent-adapter.exe') -PathType Leaf) {
     $names += 'chxchx-agent-adapter.exe'
 }
@@ -47,7 +47,7 @@ foreach ($name in $names) {
     }
 
     $info = (Get-Item -LiteralPath $executable).VersionInfo
-    if ($info.FileVersion -ne $expectedFileVersion -or $info.ProductName -ne 'ChxChx') {
+    if ($info.FileVersion -ne $expectedFileVersion -or $info.ProductName -ne 'ChxStudio') {
         throw "$name tiene metadatos inesperados: versión '$($info.FileVersion)', producto '$($info.ProductName)'."
     }
     if (-not $info.ProductVersion.StartsWith($version, [StringComparison]::Ordinal)) {

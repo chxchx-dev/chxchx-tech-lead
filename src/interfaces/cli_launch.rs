@@ -1,4 +1,4 @@
-//! One command to open everything: `chxchx-tech` alone, or with a folder, opens the best
+//! One command to open everything: `chxstudio` alone, or with a folder, opens the best
 //! interface for where it runs. Commands of the earlier Python CLI that were not carried over say
 //! where their function lives now instead of failing with a bare "unknown command".
 use std::ffi::OsString;
@@ -14,7 +14,7 @@ pub enum Choice {
     Help,
 }
 
-/// What `chxchx-tech` opens by itself: Studio when there is a desktop to draw it on, the TUI in
+/// What `chxstudio` opens by itself: Studio when there is a desktop to draw it on, the TUI in
 /// a terminal otherwise, and the help when it is neither (a pipe, a script).
 pub fn choose(desktop: bool, terminal: bool, studio: bool, tui: bool) -> Choice {
     if desktop && studio {
@@ -46,13 +46,13 @@ pub fn choice_here() -> Choice {
 }
 
 #[cfg(feature = "studio")]
-/// The Studio program: the lean `chxchx-studio` next to this one when installed, else ourselves.
+/// The Studio program: the lean `chxstudio` next to this one when installed, else ourselves.
 fn studio_command(path: &Path) -> Command {
     let sibling = std::env::current_exe().ok().and_then(|exe| {
         let name = if cfg!(windows) {
-            "chxchx-studio.exe"
+            "chxstudio-gui.exe"
         } else {
-            "chxchx-studio"
+            "chxstudio-gui"
         };
         let candidate = exe.with_file_name(name);
         candidate.is_file().then_some(candidate)
@@ -65,7 +65,7 @@ fn studio_command(path: &Path) -> Command {
         }
         None => {
             let mut command =
-                Command::new(std::env::current_exe().unwrap_or_else(|_| "chxchx-tech".into()));
+                Command::new(std::env::current_exe().unwrap_or_else(|_| "chxstudio".into()));
             command.arg("studio").arg(path);
             command
         }
@@ -95,10 +95,10 @@ pub fn spawn_studio(path: &Path) -> Result<(), String> {
     command
         .spawn()
         .map(|_| ())
-        .map_err(|error| format!("No se pudo abrir ChxChx Studio: {error}"))
+        .map_err(|error| format!("No se pudo abrir ChxStudio: {error}"))
 }
 
-/// A first word that is a folder opens it (`chxchx-tech ~/mi-proyecto`).
+/// A first word that is a folder opens it (`chxstudio ~/mi-proyecto`).
 pub fn folder_argument(arguments: &[OsString]) -> Option<PathBuf> {
     let first = arguments.first()?;
     (arguments.len() == 1 && Path::new(first).is_dir()).then(|| PathBuf::from(first))
@@ -111,7 +111,7 @@ pub fn retired(scope: &str, arguments: &[OsString]) -> String {
         .first()
         .map(|argument| argument.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let studio = "abre el Studio (`chxchx-tech studio .`)";
+    let studio = "abre el Studio (`chxstudio studio .`)";
     let guidance = match (scope, name.as_str()) {
         ("", "run" | "attach" | "stop") => {
             format!("usa `workspace start` y `workspace stop`, o {studio}")
@@ -139,7 +139,7 @@ pub fn retired(scope: &str, arguments: &[OsString]) -> String {
         ("agent" | "", "chat" | "chat-handoff")
         | ("agent", "add" | "start" | "attach" | "preflight" | "list" | "status")
         | ("agent", "") => {
-            "los agentes se abren desde el Studio o el TUI (`chxchx-tech tui .`); `agent chat-state` sigue disponible".to_owned()
+            "los agentes se abren desde el Studio o el TUI (`chxstudio tui .`); `agent chat-state` sigue disponible".to_owned()
         }
         _ => {
             let command = if scope.is_empty() {
@@ -147,7 +147,7 @@ pub fn retired(scope: &str, arguments: &[OsString]) -> String {
             } else {
                 format!("{scope} {name}")
             };
-            return format!("`{command}` no es un comando de ChxChx. Mira `chxchx-tech --help`.");
+            return format!("`{command}` no es un comando de ChxStudio. Mira `chxstudio --help`.");
         }
     };
     let command = match (scope, name.as_str()) {

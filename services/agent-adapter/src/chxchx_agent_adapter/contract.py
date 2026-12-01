@@ -3,7 +3,7 @@
 Rust owns trust, configuration, access policy, context and the visible transcript; it decides
 exactly which process to run and how. This service only drives that process: it speaks the
 provider's live protocol, turns what it prints into `chxchx.agent-event` v1 events and relays the
-person's answers. Nothing here reads project files or settings of ChxChx.
+person's answers. Nothing here reads project files or settings of ChxStudio.
 
 Run:  `chxchx-agent-adapter run`
   stdin  line 1   one request (below), a single JSON object

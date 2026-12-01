@@ -26,8 +26,7 @@ pub fn plan_registration(
     name: &str,
     detection: &ProjectDetection,
 ) -> Result<RegistryUpdate, String> {
-    let home =
-        application_home().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())?;
+    let home = application_home().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())?;
     let path = home.join("projects.json");
     if fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
         return Err("projects.json es un enlace simbólico; no se modificó".to_owned());
@@ -106,8 +105,7 @@ pub fn plan_registration(
 
 /// Plans recording `root` as the last activated project, keeping the rest of the file as it is.
 pub fn plan_last_project(root: &str) -> Result<RegistryUpdate, String> {
-    let home =
-        application_home().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())?;
+    let home = application_home().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())?;
     let path = home.join("projects.json");
     if fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
         return Err("projects.json es un enlace simbólico; no se modificó".to_owned());

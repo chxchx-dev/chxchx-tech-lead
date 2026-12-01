@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const CONFIG_RELATIVE_PATH: &str = ".ai/chxchx-tech.toml";
 const TRUST_FILE: &str = "trusted_projects.json";
 
 #[derive(Clone, Debug, Serialize)]
@@ -55,7 +54,7 @@ pub fn inspect_project(path: &Path) -> Result<ProjectOverview, String> {
         ));
     }
 
-    let config_path = root.join(CONFIG_RELATIVE_PATH);
+    let config_path = crate::features::project_config_path::path(&root);
     let (config_parseable, config_version, config_supported, config_validation_error) =
         inspect_config(&config_path, &root);
     let project = ProjectSummary {
@@ -181,11 +180,10 @@ fn digest_config(path: &Path) -> Option<String> {
 }
 
 fn application_home() -> Result<PathBuf, String> {
-    if let Some(path) = std::env::var_os("CHXCHX_TECH_HOME") {
+    if let Some(path) = crate::features::data_home::env_home() {
         return Ok(expand_home(PathBuf::from(path)));
     }
-    std::env::home_dir()
-        .map(|path| path.join(".chxchx-tech-lead"))
+    crate::features::data_home::default_home()
         .ok_or_else(|| "No se pudo resolver el directorio de usuario".to_owned())
 }
 

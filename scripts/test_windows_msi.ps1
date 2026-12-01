@@ -28,8 +28,8 @@ $CurrentName = if ($Channel -eq 'stable') { "stable-$Version" } else { "dev-$($C
 $UpdateName = if ($Channel -eq 'stable') { "stable-$UpdateVersion" } else { "dev-$($UpdateCommit.Substring(0, 12))" }
 $CurrentRoot = Join-Path $env:LOCALAPPDATA "Programs\ChxChxStudio\$CurrentName"
 $UpdateRoot = Join-Path $env:LOCALAPPDATA "Programs\ChxChxStudio\$UpdateName"
-$Label = if ($Channel -eq 'stable') { 'ChxChx Studio' } else { 'ChxChx Studio Dev' }
-$StartMenuShortcut = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\ChxChx\$Label.lnk"
+$Label = if ($Channel -eq 'stable') { 'ChxStudio' } else { 'ChxStudio Dev' }
+$StartMenuShortcut = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\ChxStudio\$Label.lnk"
 $LogRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 $LogDirectory = Join-Path $LogRoot 'chxchx-msi-logs'
 New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
@@ -96,10 +96,10 @@ function Test-UserPathContains([string]$Target) {
 }
 
 function Assert-AppOpens([string]$Root) {
-    $Tech = Join-Path $Root 'bin\chxchx-tech.exe'
+    $Tech = Join-Path $Root 'bin\chxstudio.exe'
     $Helper = Join-Path $Root '.venv\Scripts\chxchx-agent-adapter.exe'
     $Python = Join-Path $Root '.venv\python\python.exe'
-    $Studio = Join-Path $Root 'bin\chxchx-studio.exe'
+    $Studio = Join-Path $Root 'bin\chxstudio-gui.exe'
     foreach ($Path in @($Tech, $Helper, $Python, $Studio)) {
         if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "La instalación está incompleta; falta $Path." }
     }
@@ -146,7 +146,7 @@ try {
     foreach ($Command in @('basic-memory.exe', 'bm.exe', 'serena.exe')) {
         Invoke-Executable (Join-Path $SharedTools $Command) @('--help') "El extra $Command instalado por el MSI"
     }
-    $RequiredToolsRoot = Join-Path $env:LOCALAPPDATA 'ChxChxStudio\required-tools'
+    $RequiredToolsRoot = Join-Path $env:LOCALAPPDATA 'ChxStudio\required-tools'
     if (-not (Get-ChildItem -LiteralPath $RequiredToolsRoot -Directory -ErrorAction SilentlyContinue |
         Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'bundle-manifest.txt') } | Select-Object -First 1)) {
         throw 'El MSI no conservó el bundle offline que usan los entornos Basic Memory y Serena.'
@@ -164,7 +164,7 @@ try {
 
     # Simulates stale/broken command shims from an earlier install: the MSI update must force-replace them.
     foreach ($Command in @('basic-memory.exe', 'bm.exe', 'serena.exe')) {
-        Set-Content -LiteralPath (Join-Path $SharedTools $Command) -Value 'stale ChxChx shim' -NoNewline -Encoding Ascii
+        Set-Content -LiteralPath (Join-Path $SharedTools $Command) -Value 'stale ChxStudio shim' -NoNewline -Encoding Ascii
     }
 
     $UpdateCode = Invoke-Msi @('/i', $UpdateInstaller, '/qn', '/norestart') 'update.log'
@@ -190,7 +190,7 @@ try {
     $UninstallCode = Invoke-Msi @('/x', $UpdateInstaller, '/qn', '/norestart') 'uninstall.log'
     if (Test-Path -LiteralPath $UpdateRoot) { throw 'La desinstalación silenciosa dejó archivos de la aplicación.' }
     if (Test-Path -LiteralPath $StartMenuShortcut) { throw 'La desinstalación silenciosa dejó el acceso del menú Inicio.' }
-    if ((Join-Path $UpdateRoot 'shims') -in (Get-UserPathParts)) { throw 'La desinstalación silenciosa dejó el PATH de ChxChx.' }
+    if ((Join-Path $UpdateRoot 'shims') -in (Get-UserPathParts)) { throw 'La desinstalación silenciosa dejó el PATH de ChxStudio.' }
     if (Test-Path -LiteralPath $RegistrationKey) { throw 'La desinstalación silenciosa dejó datos de registro del MSI.' }
     if (-not (Test-UserPathContains $SharedTools)) { throw 'La desinstalación quitó el PATH de los extras administrados por uv.' }
     foreach ($Command in @('basic-memory.exe', 'bm.exe', 'serena.exe')) {

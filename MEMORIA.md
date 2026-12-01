@@ -1,4 +1,4 @@
-# Memoria en ChxChx Studio: qué se hace y por qué
+# Memoria en ChxStudio: qué se hace y por qué
 
 Guía para entender (y comprobar tú mismo) cómo Studio y los agentes que abre gastan la menor RAM posible.
 
@@ -55,13 +55,13 @@ En otros sistemas esas variables simplemente se ignoran.
 
 ```bash
 # Residente de Studio ahora (Linux)
-grep VmRSS /proc/$(pgrep -x chxchx-studio)/status
+grep VmRSS /proc/$(pgrep -x chxstudio-gui)/status
 
 # Su evolución, cada 2 s
-watch -n2 'grep -E "VmRSS|Threads" /proc/$(pgrep -x chxchx-studio)/status'
+watch -n2 'grep -E "VmRSS|Threads" /proc/$(pgrep -x chxstudio-gui)/status'
 
 # Los agentes que lanzó (hijos)
-ps --ppid $(pgrep -x chxchx-studio) -o pid,rss,cmd
+ps --ppid $(pgrep -x chxstudio-gui) -o pid,rss,cmd
 ```
 
 Experimento sugerido: abre un chat, pega una captura grande, espera a que termine el turno y mira la barra de estado: sube al procesar y baja pocos segundos después. Compáralo quitando `give_back()` en `studio_chat_images.rs` y compilando.

@@ -15,8 +15,8 @@ ni forma de probar los instaladores sin publicar.
 
 - **Dos canales.** `stable` (tag `vX.Y.Z`; el tag debe coincidir con `pyproject.toml` y no llevar `.dev`)
   y `dev` (`studio-dev-preview`, reconstruido desde la rama `dev`). Conviven en carpetas distintas
-  (`stable-X.Y.Z`, `dev-<commit12>`; en macOS `ChxChx Studio[ Dev]-<sufijo>.app`) y con launchers distintos
-  (`chxchx-studio`, `chxchx-studio-dev`).
+  (`stable-X.Y.Z`, `dev-<commit12>`; en macOS `ChxStudio[ Dev]-<sufijo>.app`) y con launchers distintos
+  (`chxstudio`, `chxstudio-dev`).
 - **Un manifiesto, un generador.** `scripts/release_assets.py` copia los paquetes, escribe
   `studio-manifest.txt` (esquema 1: canal, tag, commit, versión, `asset.*`, `sha256.*`) y `SHA256SUMS`;
   el canal dev publica además `studio-preview.txt` para instaladores antiguos. El CI usa solo este script.
@@ -26,15 +26,15 @@ ni forma de probar los instaladores sin publicar.
   contra el manifiesto antes de instalar, instalan en el perfil del usuario (sin administrador), usan
   carpetas por versión con marcador `.chxchx-managed`, conservan la versión anterior y **nunca
   sobrescriben rutas, launchers, accesos o shims que no lleven su marcador**. Desinstalar quita solo lo
-  administrado y no toca `~/.chxchx-tech-lead` ni `.ai/`.
+  administrado y no toca `~/.chxstudio` ni `.ai/`.
 - **Linux**: TGZ + entrada `.desktop` + icono; familias por `ID`/`ID_LIKE` (Debian/Ubuntu, Fedora/RHEL);
   se comprueba glibc ≥ 2.35. **Windows**: ZIP, accesos en el menú Inicio, entrada en *Aplicaciones
   instaladas* (HKCU), `PATH` de usuario editado en el registro. `Setup.exe` (NSIS) solo empaqueta `install.ps1`.
-- **Origen de pruebas.** `CHXCHX_TEST_BASE` redirige las descargas, pero solo a `http://127.0.0.1` o
+- **Origen de pruebas.** `CHXSTUDIO_TEST_BASE` redirige las descargas, pero solo a `http://127.0.0.1` o
   `localhost`. El CI (`installer-smoke`) sirve el release preparado desde localhost y ejecuta
   instalar → lanzar `--version` → actualizar → desinstalar en Ubuntu, macOS (ambas arquitecturas) y Windows.
 - **Actualizador de Studio** (Python) sigue el canal de la instalación en curso y reconoce ambos nombres de
-  carpeta; reescribe el launcher y el shim `chxchx-tech` solo si son de ChxChx.
+  carpeta; reescribe el launcher y el shim `chxstudio` solo si son de ChxStudio.
 - **Versión única.** `pyproject.toml` manda: CMake la lee y Studio responde `--version` sin abrir ventana.
 - **Firma preparada, desactivada.** `scripts/sign-windows.ps1` (Authenticode) y `scripts/sign-macos.sh`
   (Developer ID, notarytool, staple) se ejecutan en CI solo si existen los secretos; hasta entonces los

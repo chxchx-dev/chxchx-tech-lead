@@ -6,11 +6,11 @@
 # Needs the wasm32 target (`rustup target add wasm32-unknown-unknown`) and wasm-bindgen's CLI at
 # the exact version in Cargo.lock (`cargo install wasm-bindgen-cli --version =0.2.130 --locked`).
 # `wasm-opt` is used when it is installed. Fails if the compressed app is over the budget of
-# ADR 0017 (1.5 MiB; override with CHXCHX_REMOTE_BUDGET_BYTES).
+# ADR 0017 (1.5 MiB; override with CHXSTUDIO_REMOTE_BUDGET_BYTES).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BUDGET=${CHXCHX_REMOTE_BUDGET_BYTES:-1572864}
+BUDGET=${CHXSTUDIO_REMOTE_BUDGET_BYTES:-1572864}
 TARGET=wasm32-unknown-unknown
 OUT=apps/remote/dist
 

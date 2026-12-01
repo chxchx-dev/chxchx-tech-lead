@@ -120,7 +120,7 @@ pub fn codex_snapshot(codex_home: &Path) -> Option<Snapshot> {
 }
 
 fn claude_file() -> Option<PathBuf> {
-    let home = std::env::var_os("CHXCHX_TECH_HOME")
+    let home = crate::features::data_home::env_home()
         .map(PathBuf::from)
         .or_else(crate::features::data_home::chosen)
         .or_else(crate::features::data_home::default_home)?;

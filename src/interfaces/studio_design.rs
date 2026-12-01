@@ -1,4 +1,4 @@
-//! Design tokens for ChxChx Studio: brand palette, surfaces, type and theme.
+//! Design tokens for ChxStudio: brand palette, surfaces, type and theme.
 use iced::font::Weight;
 use iced::{Color, Font, Theme};
 
@@ -66,7 +66,7 @@ pub(super) const UI_BOLD: Font = Font {
 pub(super) fn theme() -> Theme {
     let p = themes::active();
     Theme::custom(
-        "ChxChx Studio".to_owned(),
+        "ChxStudio".to_owned(),
         iced::theme::Palette {
             background: p.bg_base,
             text: p.fg,

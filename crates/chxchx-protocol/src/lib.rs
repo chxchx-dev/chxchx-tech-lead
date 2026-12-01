@@ -1,4 +1,4 @@
-//! Wire contract between the ChxChx node and its clients (ADR 0017).
+//! Wire contract between the ChxStudio node and its clients (ADR 0017).
 //!
 //! Only data and the rules that belong to the data live here: identifiers and their validation,
 //! job states and their transitions, the access cap of a remote request, and events. Nothing here

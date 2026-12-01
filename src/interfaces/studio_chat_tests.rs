@@ -342,7 +342,7 @@ fn studio_releases_context_generates_a_hidden_handoff_and_consumes_it_after_a_fr
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
     let root = std::env::temp_dir().join(format!(
-        "chxchx-studio-handoff-{}-{}",
+        "chxstudio-handoff-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

@@ -21,7 +21,7 @@ pub struct Overview {
     pub node_port: Option<u16>,
     /// Whether what Tailscale serves reaches the node (only when remote access is on).
     pub reach: Option<Reach>,
-    /// The saved port is published on the Internet (Funnel), which ChxChx never does.
+    /// The saved port is published on the Internet (Funnel), which ChxStudio never does.
     pub funnel: bool,
 }
 
@@ -101,7 +101,7 @@ pub fn preview_disable(
 }
 
 /// First stops answering to the name (so the safe state holds even if the next step fails), then
-/// removes what ChxChx put in Tailscale.
+/// removes what ChxStudio put in Tailscale.
 pub fn disable(dir: &Path, tailscale: &Path, plan: Disable) -> Result<(), String> {
     node_state::remove_remote(dir);
     if let Disable::Remove { https_port } = plan {

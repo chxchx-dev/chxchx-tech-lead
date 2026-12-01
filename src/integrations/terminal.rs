@@ -420,16 +420,16 @@ mod tests {
     fn native_pty_reads_a_short_lived_shell_and_resizes() {
         let mut command = CommandBuilder::new(if cfg!(windows) { "cmd.exe" } else { "/bin/sh" });
         command.args(if cfg!(windows) {
-            vec!["/c", "echo CHXCHX_PTY_SMOKE"]
+            vec!["/c", "echo CHXSTUDIO_PTY_SMOKE"]
         } else {
-            vec!["-c", "printf CHXCHX_PTY_SMOKE"]
+            vec!["-c", "printf CHXSTUDIO_PTY_SMOKE"]
         });
         let mut session = Session::spawn(command).expect("native PTY should start");
         session.resize(12, 80).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         let mut observed = false;
         while std::time::Instant::now() < deadline {
-            observed |= session.poll().unwrap().contains("CHXCHX_PTY_SMOKE");
+            observed |= session.poll().unwrap().contains("CHXSTUDIO_PTY_SMOKE");
             if observed && session.exited {
                 break;
             }
@@ -451,9 +451,9 @@ mod tests {
         }
         let mut session = Session::spawn(command).unwrap();
         let line: &[u8] = if cfg!(windows) {
-            b"Write-Output CHXCHX_INPUT_SMOKE\r"
+            b"Write-Output CHXSTUDIO_INPUT_SMOKE\r"
         } else {
-            b"printf '\\nCHXCHX_INPUT_SMOKE\\n'\r"
+            b"printf '\\nCHXSTUDIO_INPUT_SMOKE\\n'\r"
         };
         // A slow shell (PowerShell under ConPTY) can drop input typed before its prompt
         // exists, so the line is sent again every few seconds until it has run.
@@ -469,7 +469,7 @@ mod tests {
                 .poll()
                 .unwrap()
                 .lines()
-                .any(|line| line.trim() == "CHXCHX_INPUT_SMOKE");
+                .any(|line| line.trim() == "CHXSTUDIO_INPUT_SMOKE");
             if observed {
                 break;
             }

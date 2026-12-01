@@ -14,7 +14,7 @@ la conexión. También quiere que el producto instale, vigile y repare sus propi
 
 Situación del código (auditoría del 2026-11-20):
 
-- Un solo crate `chxchx-tech` con las features `cli`, `tui` y `studio` (Iced 0.14, sin WebView).
+- Un solo crate `chxstudio` con las features `cli`, `tui` y `studio` (Iced 0.14, sin WebView).
   `src/features/` y `src/integrations/` no dependen de Iced, y la CI compila el build `cli` sin GUI.
 - Los trabajos largos (turnos de agente, instalación de modelos locales) corren en hilos de la
   ventana (`studio_jobs.rs`) y mueren al cerrar Studio.
@@ -25,7 +25,7 @@ Situación del código (auditoría del 2026-11-20):
 
 ## Decisión
 
-1. **Un nodo local**, `chxchx-tech node`, detrás de la feature `node` (`tokio` y `axum` con
+1. **Un nodo local**, `chxstudio node`, detrás de la feature `node` (`tokio` y `axum` con
    versión exacta). Es el supervisor bajo demanda que ADR 0016 dejó como propuesta: dueño único de
    los trabajos de cada proyecto mientras corre, con un candado por proyecto. Sin nodo, Studio
    funciona como hoy.
@@ -51,7 +51,7 @@ Situación del código (auditoría del 2026-11-20):
    arbitrarios remotos.**
 7. **Studio usa el nodo solo si el usuario lo activa** (opt-in). Pasará a ser el comportamiento
    por defecto únicamente con otro ADR, una vez cerrada la fase H5.
-8. **Manager = consolidación**: `chxchx-tech manager status|plan|apply [--dry-run]` reúne
+8. **Manager = consolidación**: `chxstudio manager status|plan|apply [--dry-run]` reúne
    `doctor`, `tools install`, `local_models`, `workspace_resources` y backups. La recuperación
    automática se limita a la superficie propia del producto, y aplicar cambios al sistema no se
    expone en remoto. Las actualizaciones automáticas requieren antes un **manifiesto firmado**

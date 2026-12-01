@@ -82,7 +82,7 @@ fn a_checkouts_environment_is_found_from_the_project_and_from_the_binary() {
         candidates(&nowhere, None, Some(&root)),
         std::slice::from_ref(&service)
     );
-    let binary = root.join("target").join("debug").join("chxchx-tech");
+    let binary = root.join("target").join("debug").join("chxstudio");
     assert_eq!(
         candidates(&nowhere, Some(&binary), None),
         std::slice::from_ref(&service)
@@ -110,7 +110,7 @@ fn a_binary_finds_the_service_installed_next_to_it_before_the_path() {
 
     let found = candidates(
         &std::env::join_paths([&elsewhere]).unwrap(),
-        Some(&root.join("chxchx-tech")),
+        Some(&root.join("chxstudio")),
         None,
     );
 

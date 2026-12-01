@@ -144,7 +144,7 @@ fn inline_context_does_not_follow_symlinks() {
 fn first_message_pins_memory_scope_and_handoff_precedes_recap() {
     let project = Scratch::new();
     project.write(
-        ".ai/chxchx-tech.toml",
+        ".ai/chxstudio.toml",
         "memory_project = \"chxchx-tech-lead-a2bf5e\"\n",
     );
     project.write(".ai/PROJECT.md", "Arquitectura vigente");
@@ -172,7 +172,7 @@ fn first_message_pins_memory_scope_and_handoff_precedes_recap() {
 #[test]
 fn absent_memory_scope_disables_basic_memory() {
     let project = Scratch::new();
-    project.write(".ai/chxchx-tech.toml", "auto_compact_context = true\n");
+    project.write(".ai/chxstudio.toml", "auto_compact_context = true\n");
 
     let prompt = new_chat_prompt(&project.0);
     assert!(prompt.contains("no consultes ni escribas Basic Memory"));

@@ -206,7 +206,7 @@ class LiveOpenCodeV2:
             if reference:
                 self._request("POST", f"/api/session/{self._session}/model", {"model": reference})
             return
-        body: dict[str, Any] = {"title": "ChxChx Studio", "agent": self._agent, "location": {"directory": str(self._cwd)}}
+        body: dict[str, Any] = {"title": "ChxStudio", "agent": self._agent, "location": {"directory": str(self._cwd)}}
         if reference:
             body["model"] = reference
         self._session = str(self._request("POST", "/api/session", body)["data"]["id"])

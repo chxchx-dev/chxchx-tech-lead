@@ -1,9 +1,9 @@
 [package]
-name = "chxchx-tech"
+name = "chxstudio"
 version = "0.7.3"
 edition = "2024"
 publish = false
-description = "ChxChx local development control plane"
+description = "ChxStudio local development control plane"
 build = "build.rs"
 
 # One product (this package) plus the wire contract its clients share (ADR 0017). No crate per
@@ -13,27 +13,22 @@ members = ["crates/chxchx-protocol", "apps/remote"]
 default-members = [".", "crates/chxchx-protocol"]
 
 [lib]
-name = "chxchx_tech"
+name = "chxstudio"
 path = "src/lib.rs"
 
 [[bin]]
-name = "chxchx-tech"
+name = "chxstudio"
 path = "src/main.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "chxchx"
-path = "src/bin/chxchx.rs"
-required-features = ["cli"]
-
-[[bin]]
-name = "chxchx-studio"
-path = "src/bin/chxchx-studio.rs"
+name = "chxstudio-gui"
+path = "src/bin/chxstudio-gui.rs"
 required-features = ["studio"]
 
 [[bin]]
-name = "chxchx-installer"
-path = "src/bin/chxchx-installer.rs"
+name = "chxstudio-installer"
+path = "src/bin/chxstudio-installer.rs"
 required-features = ["visual-installer"]
 
 [[bin]]

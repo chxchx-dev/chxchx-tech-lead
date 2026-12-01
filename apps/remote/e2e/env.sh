@@ -1,13 +1,13 @@
 #!/bin/bash
 # Test environment for the web client: isolated home, one trusted project, a fake Codex and a fake
-# agent service, and the node on a fixed port (47831). The real node binary comes from CHXCHX_BIN
+# agent service, and the node on a fixed port (47831). The real node binary comes from CHXSTUDIO_BIN
 # (built with --features node and the client inside). Usage: env.sh start|stop|pair [role]|restart
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-BIN=${CHXCHX_BIN:-$HERE/../../../target/debug/chxchx-tech}
+BIN=${CHXSTUDIO_BIN:-$HERE/../../../target/debug/chxstudio}
 W=$HERE/world
 PORT=47831
-export CHXCHX_TECH_HOME="$W/home"
+export CHXSTUDIO_HOME="$W/home"
 export CHXCHX_AGENT_ADAPTER="$W/adapter"
 export PATH="$W/bin:/usr/bin:/bin"
 

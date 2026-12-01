@@ -37,7 +37,7 @@ pub fn render(frame: &mut Frame<'_>, app: &mut App, area: Rect) {
         }
         Some(Ok(None)) => {
             frame.render_widget(
-                Paragraph::new("Esta carpeta no es un repositorio Git.\n\nCréalo desde ChxChx Studio (Git → Iniciar repositorio) o con `git init`.")
+                Paragraph::new("Esta carpeta no es un repositorio Git.\n\nCréalo desde ChxStudio (Git → Iniciar repositorio) o con `git init`.")
                     .style(muted())
                     .block(panel(" Git ")),
                 area,

@@ -2,7 +2,7 @@
 //! picture and the theme, served without a token. The pairing screen of a phone needs them before
 //! the phone is linked, and they hold nothing private: the node only answers on the loopback or the
 //! person's own tailnet, like the web client itself. They are only read here; they are changed
-//! with `chxchx-tech identity` or in Studio.
+//! with `chxstudio identity` or in Studio.
 
 use super::api::AppState;
 use crate::features::identity;

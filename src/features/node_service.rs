@@ -196,7 +196,7 @@ pub fn apply(preview: &Preview) -> Result<Vec<String>, String> {
     if !preview.installing {
         done.extend(svc::restart(&preview.plan)?);
     } else if node_process::locate().is_none() {
-        done.push("Aviso: no encuentro `chxchx-tech` para comprobar el arranque.".into());
+        done.push("Aviso: no encuentro `chxstudio` para comprobar el arranque.".into());
     }
     let deadline = Instant::now() + Duration::from_secs(20);
     while Instant::now() < deadline {
@@ -209,7 +209,7 @@ pub fn apply(preview: &Preview) -> Result<Vec<String>, String> {
         std::thread::sleep(Duration::from_millis(300));
     }
     Err(format!(
-        "El servicio se reinició pero el nodo no responde en el puerto {} (mira `chxchx-tech node service status` y los registros).",
+        "El servicio se reinició pero el nodo no responde en el puerto {} (mira `chxstudio node service status` y los registros).",
         preview.port
     ))
 }

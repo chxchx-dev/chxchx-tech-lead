@@ -170,7 +170,7 @@ const CONTRAST: Palette = Palette {
 
 /// Stable id, name shown and palette of every theme.
 pub(in crate::interfaces::studio) const THEMES: &[(&str, &str, Palette)] = &[
-    ("chxchx", "ChxChx Oscuro", DARK),
+    ("chxchx", "ChxStudio Oscuro", DARK),
     ("midnight", "Medianoche", MIDNIGHT),
     ("graphite", "Grafito", GRAPHITE),
     ("forest", "Bosque", FOREST),

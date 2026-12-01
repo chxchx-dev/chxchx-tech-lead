@@ -18,7 +18,7 @@ COMMIT = "a" * 40
 def make_root(tmp_path: Path, version: str = "0.5.0") -> Path:
     root = tmp_path / "repo"
     (root / "packaging").mkdir(parents=True)
-    (root / "Cargo.toml").write_text(f'[package]\nname = "chxchx-tech"\nversion = "{version}"\n', encoding="utf-8")
+    (root / "Cargo.toml").write_text(f'[package]\nname = "chxstudio"\nversion = "{version}"\n', encoding="utf-8")
     (root / "packaging" / "install.sh").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
     (root / "packaging" / "install.ps1").write_text("# installer\n", encoding="utf-8")
     return root
@@ -51,21 +51,21 @@ def test_stable_release_writes_a_complete_manifest_and_checksums(tmp_path: Path)
     values = manifest_values(manifest)
 
     assert values["channel"] == "stable" and values["tag"] == "v0.5.0" and values["version"] == "0.5.0" and values["commit"] == COMMIT
-    assert values["asset.linux-ubuntu-x86_64"] == "chxchx-studio-ubuntu-x86_64.tar.gz"
-    assert values["asset.linux-installer-x86_64"] == "chxchx-installer-linux-x86_64.tar.gz"
-    assert values["asset.macos-installer-arm64"] == "chxchx-installer-macos-arm64.dmg"
-    assert values["asset.macos-installer-x86_64"] == "chxchx-installer-macos-x86_64.dmg"
-    assert values["asset.required-tools-linux-x86_64"] == "chxchx-required-tools-linux-x86_64.tar.gz"
-    assert values["asset.required-tools-windows-x86_64"] == "chxchx-required-tools-windows-x86_64.zip"
-    assert values["asset.required-tools-macos-arm64"] == "chxchx-required-tools-macos-arm64.tar.gz"
-    assert values["asset.required-tools-macos-x86_64"] == "chxchx-required-tools-macos-x86_64.tar.gz"
+    assert values["asset.linux-ubuntu-x86_64"] == "chxstudio-ubuntu-x86_64.tar.gz"
+    assert values["asset.linux-installer-x86_64"] == "chxstudio-installer-linux-x86_64.tar.gz"
+    assert values["asset.macos-installer-arm64"] == "chxstudio-installer-macos-arm64.dmg"
+    assert values["asset.macos-installer-x86_64"] == "chxstudio-installer-macos-x86_64.dmg"
+    assert values["asset.required-tools-linux-x86_64"] == "chxstudio-required-tools-linux-x86_64.tar.gz"
+    assert values["asset.required-tools-windows-x86_64"] == "chxstudio-required-tools-windows-x86_64.zip"
+    assert values["asset.required-tools-macos-arm64"] == "chxstudio-required-tools-macos-arm64.tar.gz"
+    assert values["asset.required-tools-macos-x86_64"] == "chxstudio-required-tools-macos-x86_64.tar.gz"
     assert values["asset.install-sh"] == "install.sh" and values["asset.install-ps1"] == "install.ps1"
     assert values["asset.agent-adapter-wheel"] == "chxchx_agent_adapter-0.5.0-py3-none-any.whl"
     for key in ("linux-ubuntu-x86_64", "linux-fedora-x86_64", "linux-installer-x86_64", "windows-x86_64", "windows-setup", "windows-msi", "macos-arm64", "macos-x86_64", "macos-installer-arm64", "macos-installer-x86_64", "required-tools-linux-x86_64", "required-tools-windows-x86_64", "required-tools-macos-arm64", "required-tools-macos-x86_64", "agent-adapter-wheel", "install-sh", "install-ps1"):
         assert len(values[f"sha256.{key}"]) == 64 and (output / values[f"asset.{key}"]).is_file()
     sums = (output / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     assert f"{values['sha256.install-sh']}  install.sh" in sums
-    assert values["asset.windows-msi"] == "chxchx-studio-windows-x86_64.msi"
+    assert values["asset.windows-msi"] == "chxstudio-windows-x86_64.msi"
     assert not (output / "studio-preview.txt").exists()  # only the dev channel keeps the legacy name
 
 
@@ -126,4 +126,4 @@ def test_native_arm64_package_is_optional(tmp_path: Path) -> None:
     assert "asset.windows-arm64" not in manifest_values(without)
     with_arm = release_assets.stage(root=root, downloads=make_downloads(tmp_path / "b"), output=tmp_path / "out-b",
                                     channel="dev", tag=release_assets.DEV_TAG, commit=COMMIT)
-    assert manifest_values(with_arm)["asset.windows-arm64"] == "chxchx-studio-windows-arm64.zip"
+    assert manifest_values(with_arm)["asset.windows-arm64"] == "chxstudio-windows-arm64.zip"

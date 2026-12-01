@@ -17,12 +17,12 @@ WIX = "http://wixtoolset.org/schemas/v4/wxs"
 
 def test_msi_runs_required_extras_and_keeps_the_shared_tools_path(tmp_path: Path) -> None:
     payload = tmp_path / "payload"
-    cli = payload / "bin" / "chxchx-tech.exe"
+    cli = payload / "bin" / "chxstudio.exe"
     cli.parent.mkdir(parents=True)
     cli.write_bytes(b"cli")
     (payload / ".chxchx-managed").write_text("a" * 40, encoding="utf-8")
     (payload / ".chxchx-msi").write_text("channel=stable\n", encoding="utf-8")
-    output = tmp_path / "ChxChxStudio.wxs"
+    output = tmp_path / "ChxStudio.wxs"
 
     GENERATOR.generate(
         payload,
@@ -38,7 +38,7 @@ def test_msi_runs_required_extras_and_keeps_the_shared_tools_path(tmp_path: Path
     assert action is not None
     assert action.attrib == {
         "Id": "InstallRequiredTools",
-        "FileRef": GENERATOR._id("file", "stable/stable-1.2.3/bin/chxchx-tech.exe"),
+        "FileRef": GENERATOR._id("file", "stable/stable-1.2.3/bin/chxstudio.exe"),
         "ExeCommand": 'tools install --bundle "[INSTALLFOLDER]required-tools"',
         "Execute": "deferred",
         "Impersonate": "yes",

@@ -109,7 +109,10 @@ fn project_file_findings(root: &Path) -> Vec<DoctorFinding> {
         ("AGENTS.md", "AGENTS.md"),
         ("CLAUDE.md", "CLAUDE.md"),
         (".ai", ".ai"),
-        (".ai/chxchx-tech.toml", ".ai/chxchx-tech.toml"),
+        (
+            crate::features::project_config_path::relative(root),
+            crate::features::project_config_path::relative(root),
+        ),
         (".ai/memory", ".ai/memory"),
         (
             ".ai/integrations/opencode-mcp.example.json",
@@ -140,13 +143,13 @@ fn workspace_findings(overview: &ProjectOverview, root: &Path) -> Vec<DoctorFind
     if !workspace.config_exists {
         findings.push(finding(
             "FALTA",
-            ".ai/chxchx-tech.toml",
-            "ejecuta `chxchx-tech init` para preparar el workspace",
+            ".ai/chxstudio.toml",
+            "ejecuta `chxstudio init` para preparar el workspace",
         ));
     } else if workspace.config_parseable != Some(true) || workspace.config_supported != Some(true) {
         findings.push(finding(
             "ERROR",
-            ".ai/chxchx-tech.toml",
+            ".ai/chxstudio.toml",
             workspace
                 .config_validation_error
                 .as_deref()
@@ -155,7 +158,7 @@ fn workspace_findings(overview: &ProjectOverview, root: &Path) -> Vec<DoctorFind
     } else {
         findings.push(finding(
             "OK",
-            ".ai/chxchx-tech.toml",
+            ".ai/chxstudio.toml",
             &format!(
                 "configuración v{} válida",
                 workspace.config_version.unwrap_or_default()
@@ -183,7 +186,7 @@ fn workspace_findings(overview: &ProjectOverview, root: &Path) -> Vec<DoctorFind
 }
 
 fn configured_working_directories(root: &Path) -> Vec<DoctorFinding> {
-    let path = root.join(".ai").join("chxchx-tech.toml");
+    let path = crate::features::project_config_path::path(root);
     let Ok(contents) = fs::read_to_string(path) else {
         return Vec::new();
     };

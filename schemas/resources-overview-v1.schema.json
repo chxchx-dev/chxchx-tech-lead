@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://chxchx.dev/schemas/resources-overview-v1.schema.json",
-  "title": "ChxChx Resources Overview",
+  "title": "ChxStudio Resources Overview",
   "type": "object",
   "required": ["schema", "schema_version", "system", "projects"],
   "properties": {

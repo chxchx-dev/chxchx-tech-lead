@@ -179,7 +179,7 @@ fn has_generated_marker(section: &str) -> bool {
 
 fn backup_memory_file(root: &Path, path: &Path) -> Result<PathBuf, String> {
     let home = application_home()
-        .ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME para guardar backup".to_owned())?;
+        .ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME para guardar backup".to_owned())?;
     backup_memory_file_at(root, path, &home)
 }
 
@@ -189,10 +189,10 @@ fn backup_memory_file_at(root: &Path, path: &Path, home: &Path) -> Result<PathBu
         return Err("El backup quedaría dentro del proyecto; no se modificó la memoria".to_owned());
     }
     fs::create_dir_all(home)
-        .map_err(|error| format!("No se pudo preparar CHXCHX_TECH_HOME: {error}"))?;
+        .map_err(|error| format!("No se pudo preparar CHXSTUDIO_HOME: {error}"))?;
     let home = home
         .canonicalize()
-        .map_err(|error| format!("No se pudo resolver CHXCHX_TECH_HOME: {error}"))?;
+        .map_err(|error| format!("No se pudo resolver CHXSTUDIO_HOME: {error}"))?;
     if home.starts_with(root) {
         return Err("El backup quedaría dentro del proyecto; no se modificó la memoria".to_owned());
     }

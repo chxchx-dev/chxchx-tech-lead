@@ -1,7 +1,7 @@
 name: Studio release (Rust)
 
 # Builds the Rust product and visual installers for every supported platform in the layout the installed updater expects
-# (bin/chxchx-studio, a macOS .app, a Windows zip and MSI, plus the agent-adapter service wheel) and, only when asked,
+# (bin/chxstudio-gui, a macOS .app, a Windows zip and MSI, plus the agent-adapter service wheel) and, only when asked,
 # replaces the rolling `studio-dev-preview` release that machines on the `dev` channel read.
 # `dev` replaces the rolling `studio-dev-preview` prerelease; `stable` publishes the release
 # `v<version>` that every installed Studio on the stable channel updates to. Run it by hand:
@@ -113,61 +113,61 @@ jobs:
           python3 packaging/build_required_tools.py \
             --platform linux-x86_64 --bundle-id "$version-${GITHUB_SHA:0:12}" \
             --output dist/required-tools-linux-x86_64 \
-            --archive dist/chxchx-required-tools-linux-x86_64.tar.gz
+            --archive dist/chxstudio-required-tools-linux-x86_64.tar.gz
       - name: Test the Linux installer, managed PATH and future command shims
         run: |
           python3 -m pip install pytest
           python3 -m pytest packaging/tests/test_install_sh.py
       - run: cargo build --locked --release --features visual-installer
-      - name: Package (bin/chxchx-studio inside one folder)
+      - name: Package (bin/chxstudio-gui inside one folder)
         run: |
           set -euo pipefail
-          root=chxchx-studio-linux
+          root=chxstudio-linux
           mkdir -p "$root/bin"
-          cp target/release/chxchx-studio "$root/bin/"
-          for binary in target/release/chxchx target/release/chxchx-*; do
+          cp target/release/chxstudio-gui "$root/bin/"
+          for binary in target/release/chxstudio target/release/chxstudio-*; do
             [ -x "$binary" ] || continue
             case "${binary##*/}" in
-              chxchx-studio|chxchx-installer|chxchx-agent-adapter) continue ;;
+              chxstudio-gui|chxstudio-installer|chxchx-agent-adapter) continue ;;
             esac
             cp "$binary" "$root/bin/"
           done
-          test -x "$root/bin/chxchx-tech"
-          test -x "$root/bin/chxchx"
-          "$root/bin/chxchx-tech" --version
-          "$root/bin/chxchx-tech" node --help | grep -q "Inicia el nodo"
-          tar -czf chxchx-studio-linux-x86_64.tar.gz "$root"
-          installer=chxchx-installer-linux
+          test -x "$root/bin/chxstudio-gui"
+          test -x "$root/bin/chxstudio"
+          "$root/bin/chxstudio" --version
+          "$root/bin/chxstudio" node --help | grep -q "Inicia el nodo"
+          tar -czf chxstudio-linux-x86_64.tar.gz "$root"
+          installer=chxstudio-installer-linux
           mkdir -p "$installer/bin"
-          cp target/release/chxchx-installer "$installer/bin/"
-          cp dist/chxchx-required-tools-linux-x86_64.tar.gz "$installer/"
+          cp target/release/chxstudio-installer "$installer/bin/"
+          cp dist/chxstudio-required-tools-linux-x86_64.tar.gz "$installer/"
           cat > "$installer/iniciar-instalador.sh" <<'SCRIPT'
           #!/usr/bin/env sh
-          exec "$(dirname "$0")/bin/chxchx-installer" "$@"
+          exec "$(dirname "$0")/bin/chxstudio-installer" "$@"
           SCRIPT
           chmod +x "$installer/iniciar-instalador.sh"
           cat > "$installer/LEEME.txt" <<'TEXT'
-          Extrae esta carpeta y abre iniciar-instalador.sh para instalar ChxChx Studio.
+          Extrae esta carpeta y abre iniciar-instalador.sh para instalar ChxStudio.
           Basic Memory y Serena vienen incluidos y se instalan o actualizan sin conexión.
           Studio y el manifiesto de la release sí se descargan al instalar.
           TEXT
-          tar -czf chxchx-installer-linux-x86_64.tar.gz "$installer"
+          tar -czf chxstudio-installer-linux-x86_64.tar.gz "$installer"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-package
-          path: chxchx-studio-linux-x86_64.tar.gz
+          path: chxstudio-linux-x86_64.tar.gz
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: linux-installer-package
-          path: chxchx-installer-linux-x86_64.tar.gz
+          path: chxstudio-installer-linux-x86_64.tar.gz
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: required-tools-linux-x86_64
-          path: dist/chxchx-required-tools-linux-x86_64.tar.gz
+          path: dist/chxstudio-required-tools-linux-x86_64.tar.gz
           if-no-files-found: error
           compression-level: 0
 
@@ -197,7 +197,7 @@ jobs:
           $bundleId = "$version-$($env:GITHUB_SHA.Substring(0, 12))"
           python packaging/build_required_tools.py --platform windows-x86_64 --bundle-id $bundleId `
             --output dist/required-tools-windows-x86_64 `
-            --archive dist/chxchx-required-tools-windows-x86_64.zip
+            --archive dist/chxstudio-required-tools-windows-x86_64.zip
       - name: Install WiX Toolset 5.0.2
         shell: pwsh
         run: |
@@ -220,40 +220,40 @@ jobs:
           $channel = "${{ (inputs.channel || (github.ref_type == 'tag' && 'stable' || 'dev')) }}"
           $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)').Groups[1].Value
           ./scripts/test_windows_msi.ps1 -Channel $channel -Version $version -Commit $env:GITHUB_SHA `
-            -Installer dist/windows-msi/chxchx-studio-windows-x86_64.msi `
-            -UpdateInstaller dist/windows-msi-smoke-update/chxchx-studio-windows-x86_64.msi
+            -Installer dist/windows-msi/chxstudio-windows-x86_64.msi `
+            -UpdateInstaller dist/windows-msi-smoke-update/chxstudio-windows-x86_64.msi
       - uses: actions/upload-artifact@v4
         with:
           name: windows-msi-package
           path: dist/windows-msi/*.msi
           if-no-files-found: error
           compression-level: 0
-      - name: Package (bin/chxchx-studio.exe inside one folder)
+      - name: Package (bin/chxstudio-gui.exe inside one folder)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $root = 'chxchx-studio-windows'
+          $root = 'chxstudio-windows'
           New-Item -ItemType Directory -Force "$root/bin" | Out-Null
-          Copy-Item target/release/chxchx-studio.exe "$root/bin/"
-          Get-ChildItem target/release -File -Filter 'chxchx*.exe' |
-            Where-Object { $_.Name -notin @('chxchx-studio.exe', 'chxchx-installer.exe', 'chxchx-agent-adapter.exe') } |
+          Copy-Item target/release/chxstudio-gui.exe "$root/bin/"
+          Get-ChildItem target/release -File -Filter 'chxstudio*.exe' |
+            Where-Object { $_.Name -notin @('chxstudio-gui.exe', 'chxstudio-installer.exe', 'chxchx-agent-adapter.exe') } |
             ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination "$root/bin/" }
-          foreach ($Name in 'chxchx-tech.exe', 'chxchx.exe') {
+          foreach ($Name in 'chxstudio.exe') {
             if (-not (Test-Path "$root/bin/$Name")) { throw "Falta $Name en el ZIP." }
           }
-          & "$root/bin/chxchx-tech.exe" --version
-          if (-not ((& "$root/bin/chxchx-tech.exe" node --help) -match "Inicia el nodo")) { throw "El ZIP no trae el nodo." }
-          Compress-Archive -Path $root -DestinationPath chxchx-studio-windows-x86_64.zip
+          & "$root/bin/chxstudio.exe" --version
+          if (-not ((& "$root/bin/chxstudio.exe" node --help) -match "Inicia el nodo")) { throw "El ZIP no trae el nodo." }
+          Compress-Archive -Path $root -DestinationPath chxstudio-windows-x86_64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: windows-package
-          path: chxchx-studio-windows-x86_64.zip
+          path: chxstudio-windows-x86_64.zip
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: required-tools-windows-x86_64
-          path: dist/chxchx-required-tools-windows-x86_64.zip
+          path: dist/chxstudio-required-tools-windows-x86_64.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -289,7 +289,7 @@ jobs:
           python3 packaging/build_required_tools.py \
             --platform macos-${{ matrix.name }} --bundle-id "$version-${GITHUB_SHA:0:12}" \
             --output "dist/required-tools-macos-${{ matrix.name }}" \
-            --archive "dist/chxchx-required-tools-macos-${{ matrix.name }}.tar.gz"
+            --archive "dist/chxstudio-required-tools-macos-${{ matrix.name }}.tar.gz"
       - name: Build for ${{ matrix.target }}
         run: |
           rustup target add ${{ matrix.target }}
@@ -298,18 +298,18 @@ jobs:
         run: |
           set -euo pipefail
           version=$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"].split("-")[0])')
-          app="ChxChx Studio.app"
+          app="ChxStudio.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp target/${{ matrix.target }}/release/chxchx-studio "$app/Contents/MacOS/"
-          for binary in target/${{ matrix.target }}/release/chxchx target/${{ matrix.target }}/release/chxchx-*; do
+          cp target/${{ matrix.target }}/release/chxstudio-gui "$app/Contents/MacOS/"
+          for binary in target/${{ matrix.target }}/release/chxstudio target/${{ matrix.target }}/release/chxstudio-*; do
             [ -x "$binary" ] || continue
             case "${binary##*/}" in
-              chxchx-studio|chxchx-installer|chxchx-agent-adapter) continue ;;
+              chxstudio-gui|chxstudio-installer|chxchx-agent-adapter) continue ;;
             esac
             cp "$binary" "$app/Contents/MacOS/"
           done
-          test -x "$app/Contents/MacOS/chxchx-tech"
-          test -x "$app/Contents/MacOS/chxchx"
+          test -x "$app/Contents/MacOS/chxstudio-gui"
+          test -x "$app/Contents/MacOS/chxstudio"
           # Icon from the brand mark.
           icons=$(mktemp -d)/chxchx.iconset
           mkdir -p "$icons"
@@ -321,10 +321,10 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>CFBundleExecutable</key><string>chxchx-studio</string>
+            <key>CFBundleExecutable</key><string>chxstudio-gui</string>
             <key>CFBundleIdentifier</key><string>dev.chxchx.studio</string>
-            <key>CFBundleName</key><string>ChxChx Studio</string>
-            <key>CFBundleDisplayName</key><string>ChxChx Studio</string>
+            <key>CFBundleName</key><string>ChxStudio</string>
+            <key>CFBundleDisplayName</key><string>ChxStudio</string>
             <key>CFBundleIconFile</key><string>chxchx</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>CFBundleShortVersionString</key><string>${version}</string>
@@ -337,20 +337,20 @@ jobs:
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
           mkdir dmg && cp -R "$app" dmg/
-          hdiutil create -volname "ChxChx Studio" -srcfolder dmg -ov -format UDZO "chxchx-studio-macos-${{ matrix.name }}.dmg"
-          installer="ChxChx Installer.app"
+          hdiutil create -volname "ChxStudio" -srcfolder dmg -ov -format UDZO "chxstudio-macos-${{ matrix.name }}.dmg"
+          installer="ChxStudio Installer.app"
           mkdir -p "$installer/Contents/MacOS" "$installer/Contents/Resources"
-          cp target/${{ matrix.target }}/release/chxchx-installer "$installer/Contents/MacOS/"
+          cp target/${{ matrix.target }}/release/chxstudio-installer "$installer/Contents/MacOS/"
           cp "$app/Contents/Resources/chxchx.icns" "$installer/Contents/Resources/"
-          cp "dist/chxchx-required-tools-macos-${{ matrix.name }}.tar.gz" "$installer/Contents/Resources/"
+          cp "dist/chxstudio-required-tools-macos-${{ matrix.name }}.tar.gz" "$installer/Contents/Resources/"
           cat > "$installer/Contents/Info.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>CFBundleExecutable</key><string>chxchx-installer</string>
+            <key>CFBundleExecutable</key><string>chxstudio-installer</string>
             <key>CFBundleIdentifier</key><string>dev.chxchx.installer</string>
-            <key>CFBundleName</key><string>ChxChx Installer</string>
-            <key>CFBundleDisplayName</key><string>ChxChx Installer</string>
+            <key>CFBundleName</key><string>ChxStudio Installer</string>
+            <key>CFBundleDisplayName</key><string>ChxStudio Installer</string>
             <key>CFBundleIconFile</key><string>chxchx</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>CFBundleShortVersionString</key><string>${version}</string>
@@ -362,26 +362,26 @@ jobs:
           plutil -lint "$installer/Contents/Info.plist"
           codesign --force --deep --sign - "$installer"
           codesign --verify --deep --strict "$installer"
-          test -x "$installer/Contents/MacOS/chxchx-installer"
-          test -s "$installer/Contents/Resources/chxchx-required-tools-macos-${{ matrix.name }}.tar.gz"
+          test -x "$installer/Contents/MacOS/chxstudio-installer"
+          test -s "$installer/Contents/Resources/chxstudio-required-tools-macos-${{ matrix.name }}.tar.gz"
           mkdir installer-dmg && cp -R "$installer" installer-dmg/
-          hdiutil create -volname "ChxChx Installer" -srcfolder installer-dmg -ov -format UDZO "chxchx-installer-macos-${{ matrix.name }}.dmg"
+          hdiutil create -volname "ChxStudio Installer" -srcfolder installer-dmg -ov -format UDZO "chxstudio-installer-macos-${{ matrix.name }}.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.name }}-package
-          path: chxchx-studio-macos-${{ matrix.name }}.dmg
+          path: chxstudio-macos-${{ matrix.name }}.dmg
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.name }}-installer-package
-          path: chxchx-installer-macos-${{ matrix.name }}.dmg
+          path: chxstudio-installer-macos-${{ matrix.name }}.dmg
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: required-tools-macos-${{ matrix.name }}
-          path: dist/chxchx-required-tools-macos-${{ matrix.name }}.tar.gz
+          path: dist/chxstudio-required-tools-macos-${{ matrix.name }}.tar.gz
           if-no-files-found: error
           compression-level: 0
 
@@ -471,27 +471,25 @@ jobs:
           cd dist/release
           # The listings go to variables: `grep -q` closes the pipe at the first match and, with
           # pipefail, the listing program would then fail with a write error.
-          linux=$(tar -tzf chxchx-studio-ubuntu-x86_64.tar.gz)
-          grep -q '/bin/chxchx-studio$' <<<"$linux" || { echo "El paquete Linux no trae bin/chxchx-studio"; exit 1; }
-          grep -q '/bin/chxchx-tech$' <<<"$linux" || { echo "El paquete Linux no trae bin/chxchx-tech"; exit 1; }
-          grep -q '/bin/chxchx$' <<<"$linux" || { echo "El paquete Linux no trae bin/chxchx"; exit 1; }
-          linux_installer=$(tar -tzf chxchx-installer-linux-x86_64.tar.gz)
-          grep -q '/bin/chxchx-installer$' <<<"$linux_installer" || { echo "Falta el instalador visual Linux"; exit 1; }
+          linux=$(tar -tzf chxstudio-ubuntu-x86_64.tar.gz)
+          grep -q '/bin/chxstudio-gui$' <<<"$linux" || { echo "El paquete Linux no trae bin/chxstudio-gui"; exit 1; }
+          grep -q '/bin/chxstudio$' <<<"$linux" || { echo "El paquete Linux no trae bin/chxstudio"; exit 1; }
+          linux_installer=$(tar -tzf chxstudio-installer-linux-x86_64.tar.gz)
+          grep -q '/bin/chxstudio-installer$' <<<"$linux_installer" || { echo "Falta el instalador visual Linux"; exit 1; }
           grep -q '/iniciar-instalador.sh$' <<<"$linux_installer" || { echo "Falta el lanzador del instalador Linux"; exit 1; }
-          linux_tools=$(tar -tzf chxchx-required-tools-linux-x86_64.tar.gz)
+          linux_tools=$(tar -tzf chxstudio-required-tools-linux-x86_64.tar.gz)
           grep -Fx 'bundle-manifest.txt' <<<"$linux_tools" >/dev/null || { echo "El bundle Linux no tiene manifiesto"; exit 1; }
-          windows_tools=$(unzip -Z1 chxchx-required-tools-windows-x86_64.zip)
+          windows_tools=$(unzip -Z1 chxstudio-required-tools-windows-x86_64.zip)
           grep -Fx 'bundle-manifest.txt' <<<"$windows_tools" >/dev/null || { echo "El bundle Windows no tiene manifiesto"; exit 1; }
-          macos_arm_tools=$(tar -tzf chxchx-required-tools-macos-arm64.tar.gz)
+          macos_arm_tools=$(tar -tzf chxstudio-required-tools-macos-arm64.tar.gz)
           grep -Fx 'bundle-manifest.txt' <<<"$macos_arm_tools" >/dev/null || { echo "El bundle macOS ARM64 no tiene manifiesto"; exit 1; }
-          macos_x64_tools=$(tar -tzf chxchx-required-tools-macos-x86_64.tar.gz)
+          macos_x64_tools=$(tar -tzf chxstudio-required-tools-macos-x86_64.tar.gz)
           grep -Fx 'bundle-manifest.txt' <<<"$macos_x64_tools" >/dev/null || { echo "El bundle macOS x86_64 no tiene manifiesto"; exit 1; }
-          windows=$(unzip -l chxchx-studio-windows-x86_64.zip)
-          grep -q 'bin/chxchx-studio.exe' <<<"$windows" || { echo "El paquete Windows no trae bin/chxchx-studio.exe"; exit 1; }
-          grep -q 'bin/chxchx-tech.exe' <<<"$windows" || { echo "El paquete Windows no trae bin/chxchx-tech.exe"; exit 1; }
-          grep -q 'bin/chxchx.exe' <<<"$windows" || { echo "El paquete Windows no trae bin/chxchx.exe"; exit 1; }
-          ls chxchx-studio-windows-x86_64.msi chxchx-studio-macos-arm64.dmg chxchx-studio-macos-x86_64.dmg \
-            chxchx-installer-macos-arm64.dmg chxchx-installer-macos-x86_64.dmg chxchx_agent_adapter-*.whl
+          windows=$(unzip -l chxstudio-windows-x86_64.zip)
+          grep -q 'bin/chxstudio-gui.exe' <<<"$windows" || { echo "El paquete Windows no trae bin/chxstudio-gui.exe"; exit 1; }
+          grep -q 'bin/chxstudio.exe' <<<"$windows" || { echo "El paquete Windows no trae bin/chxstudio.exe"; exit 1; }
+          ls chxstudio-windows-x86_64.msi chxstudio-macos-arm64.dmg chxstudio-macos-x86_64.dmg \
+            chxstudio-installer-macos-arm64.dmg chxstudio-installer-macos-x86_64.dmg chxchx_agent_adapter-*.whl
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
@@ -505,7 +503,7 @@ jobs:
     needs: stage
     runs-on: ubuntu-latest
     concurrency:
-      group: chxchx-studio-release-${{ (inputs.channel || (github.ref_type == 'tag' && 'stable' || 'dev')) }}
+      group: chxstudio-release-${{ (inputs.channel || (github.ref_type == 'tag' && 'stable' || 'dev')) }}
       cancel-in-progress: false
     permissions:
       contents: write
@@ -537,7 +535,7 @@ jobs:
         with:
           tag_name: studio-dev-preview
           target_commitish: ${{ github.sha }}
-          name: ChxChx Studio · dev preview (Rust)
+          name: ChxStudio · dev preview (Rust)
           body: |
             Rolling preview of the Rust product built from commit `${{ github.sha }}`.
             Only machines on the `dev` channel receive it; the stable channel is untouched.
@@ -553,7 +551,7 @@ jobs:
         with:
           tag_name: ${{ steps.stable.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: ChxChx ${{ steps.stable.outputs.tag }}
+          name: ChxStudio ${{ steps.stable.outputs.tag }}
           body_path: notes.md
           prerelease: false
           make_latest: true

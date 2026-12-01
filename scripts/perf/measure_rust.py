@@ -1,7 +1,7 @@
 """Baseline of the Rust product: CLI startup, Studio idle memory/CPU and binary sizes.
 
 Standard library only. Linux only for the Studio idle sample (reads /proc). Every run uses an
-isolated CHXCHX_TECH_HOME so nothing of the user's state is read or written.
+isolated CHXSTUDIO_HOME so nothing of the user's state is read or written.
 
     python3 scripts/perf/measure_rust.py --bin target/release --out /tmp/perf --runs 30 --studio-runs 3
 """
@@ -106,9 +106,9 @@ def main() -> int:
     fixtures = create_fixtures(args.out / "fixtures")
     home = args.out / "home"
     home.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "CHXCHX_TECH_HOME": str(home)}
-    cli = args.bin / "chxchx-tech"
-    studio = args.bin / "chxchx-studio"
+    env = {**os.environ, "CHXSTUDIO_HOME": str(home)}
+    cli = args.bin / "chxstudio"
+    studio = args.bin / "chxstudio-gui"
 
     report: dict[str, object] = {"sizes_bytes": {
         path.name: path.stat().st_size for path in (cli, studio) if path.exists()}}

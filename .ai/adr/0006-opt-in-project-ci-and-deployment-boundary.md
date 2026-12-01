@@ -2,11 +2,11 @@
 
 - Estado: CI implementado en CLI/TUI/Studio; CD a servidor pendiente del formato de runtime
 - Fecha: 2026-10-14
-- Alcance: ChxChx como control plane local para proyectos del usuario
+- Alcance: ChxStudio como control plane local para proyectos del usuario
 
 ## Decisión
 
-- ChxChx ofrece un workflow GitHub Actions opcional para Python, Node.js y
+- ChxStudio ofrece un workflow GitHub Actions opcional para Python, Node.js y
   CMake/C++/Qt. Detecta los stacks y muestra una vista previa antes de escribir.
 - Las acciones externas se fijan por SHA. El workflow usa `contents: read` y
   no crea secrets ni despliega automáticamente.
@@ -14,7 +14,7 @@
   operaciones oficiales de `gh`: estado de sesión, ejecuciones recientes,
   dispatch manual y logs fallidos.
 - El archivo `.github/workflows/chxchx-ci.yml` se escribe solo si está ausente o
-  contiene la versión íntegra administrada por ChxChx. Los cambios se respaldan
+  contiene la versión íntegra administrada por ChxStudio. Los cambios se respaldan
   fuera del proyecto; archivos ajenos o modificados requieren revisión manual.
 - El bridge JSON v1 expone un snapshot de CI de solo lectura. CLI, TUI y Studio
   llaman los mismos casos de uso; Studio y TUI piden confirmación antes de

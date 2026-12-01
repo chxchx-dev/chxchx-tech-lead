@@ -1,4 +1,4 @@
-//! ChxChx remote client (ADR 0017): the web app the node serves to the person's own devices.
+//! ChxStudio remote client (ADR 0017): the web app the node serves to the person's own devices.
 
 mod actions;
 mod code;

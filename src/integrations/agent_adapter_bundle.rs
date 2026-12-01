@@ -162,7 +162,7 @@ pub fn unpack(base: &Path, python: &Path) -> Result<PathBuf, String> {
 /// The embedded service, ready to run: unpacked into the application's folder.
 pub fn ensure() -> Result<PathBuf, String> {
     let base = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver la carpeta de ChxChx.")?;
+        .ok_or("No se pudo resolver la carpeta de ChxStudio.")?;
     unpack(&base, &python()?)
 }
 

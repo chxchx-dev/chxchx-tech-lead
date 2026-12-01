@@ -67,14 +67,14 @@ def generate(
         raise ValueError("El payload MSI excede el límite seguro de componentes.")
 
     root_name = install_folder(channel, version, commit)
-    label = "ChxChx Studio Dev" if channel == "dev" else "ChxChx Studio"
+    label = "ChxStudio Dev" if channel == "dev" else "ChxStudio"
     wix = ET.Element(_tag(WIX, "Wix"))
     package = ET.SubElement(
         wix,
         _tag(WIX, "Package"),
         {
             "Name": label,
-            "Manufacturer": "ChxChx",
+            "Manufacturer": "ChxStudio",
             "Version": version,
             "UpgradeCode": UPGRADE_CODES[channel],
             "Scope": "perUser",
@@ -89,7 +89,7 @@ def generate(
         {
             "AllowSameVersionUpgrades": "yes" if channel == "dev" else "no",
             "Schedule": "afterInstallInitialize",
-            "DowngradeErrorMessage": "Ya hay una versión más reciente de ChxChx instalada.",
+            "DowngradeErrorMessage": "Ya hay una versión más reciente de ChxStudio instalada.",
         },
     )
     ET.SubElement(package, _tag(WIX, "MediaTemplate"), {"EmbedCab": "yes"})
@@ -100,9 +100,9 @@ def generate(
     )
     ET.SubElement(package, _tag(WIX, "Property"), {"Id": "ARPPRODUCTICON", "Value": "ChxChxIcon"})
     root_path = f"[LocalAppDataFolder]Programs\\ChxChxStudio\\{root_name}"
-    existing_root = ET.SubElement(package, _tag(WIX, "Property"), {"Id": "CHXCHX_EXISTING_INSTALL_ROOT"})
+    existing_root = ET.SubElement(package, _tag(WIX, "Property"), {"Id": "CHXSTUDIO_EXISTING_INSTALL_ROOT"})
     ET.SubElement(existing_root, _tag(WIX, "DirectorySearch"), {"Id": "ExistingInstallRootSearch", "Path": root_path})
-    registered = ET.SubElement(package, _tag(WIX, "Property"), {"Id": "CHXCHX_REGISTERED_MSI"})
+    registered = ET.SubElement(package, _tag(WIX, "Property"), {"Id": "CHXSTUDIO_REGISTERED_MSI"})
     ET.SubElement(
         registered,
         _tag(WIX, "RegistrySearch"),
@@ -118,7 +118,7 @@ def generate(
         package,
         _tag(WIX, "Launch"),
         {
-            "Condition": "REMOVE=\"ALL\" OR NOT CHXCHX_EXISTING_INSTALL_ROOT OR CHXCHX_REGISTERED_MSI",
+            "Condition": "REMOVE=\"ALL\" OR NOT CHXSTUDIO_EXISTING_INSTALL_ROOT OR CHXSTUDIO_REGISTERED_MSI",
             "Message": "La carpeta de esta versión ya existe y no pertenece a una instalación MSI registrada. Desinstala la instalación anterior antes de continuar.",
         },
     )
@@ -128,7 +128,7 @@ def generate(
     ET.SubElement(feature, _tag(WIX, "ComponentRef"), {"Id": "SharedToolsPath"})
     ET.SubElement(feature, _tag(WIX, "ComponentRef"), {"Id": "StartMenuShortcut"})
 
-    tools_command = _id("file", f"{channel}/{root_name}/bin/chxchx-tech.exe")
+    tools_command = _id("file", f"{channel}/{root_name}/bin/chxstudio.exe")
     ET.SubElement(
         package,
         _tag(WIX, "CustomAction"),
@@ -151,7 +151,7 @@ def generate(
     install_fragment = ET.SubElement(wix, _tag(WIX, "Fragment"))
     local = ET.SubElement(install_fragment, _tag(WIX, "StandardDirectory"), {"Id": "LocalAppDataFolder"})
     programs = ET.SubElement(local, _tag(WIX, "Directory"), {"Id": "ProgramsFolder", "Name": "Programs"})
-    base = ET.SubElement(programs, _tag(WIX, "Directory"), {"Id": "ChxChxStudioFolder", "Name": "ChxChxStudio"})
+    base = ET.SubElement(programs, _tag(WIX, "Directory"), {"Id": "ChxStudioFolder", "Name": "ChxChxStudio"})
     root_directory = ET.SubElement(base, _tag(WIX, "Directory"), {"Id": "INSTALLFOLDER", "Name": root_name})
     ET.SubElement(base, _tag(WIX, "Directory"), {"Id": "SharedToolsFolder", "Name": "tools"})
 
@@ -218,7 +218,7 @@ def generate(
             {"Id": _id("remove", f"{channel}/{root_name}/directory/{directory_key or '.'}"), "On": "uninstall"},
         )
 
-    for directory_id in ("ProgramsFolder", "ChxChxStudioFolder"):
+    for directory_id in ("ProgramsFolder", "ChxStudioFolder"):
         component_id = _id("cmp", f"{channel}/{root_name}/parent/{directory_id}")
         component = ET.SubElement(
             group,
@@ -249,7 +249,7 @@ def generate(
 
     shared_fragment = ET.SubElement(wix, _tag(WIX, "Fragment"))
     menu = ET.SubElement(shared_fragment, _tag(WIX, "StandardDirectory"), {"Id": "ProgramMenuFolder"})
-    menu_folder = ET.SubElement(menu, _tag(WIX, "Directory"), {"Id": "CompanyMenuFolder", "Name": "ChxChx"})
+    menu_folder = ET.SubElement(menu, _tag(WIX, "Directory"), {"Id": "CompanyMenuFolder", "Name": "ChxStudio"})
     shortcut_component = ET.SubElement(
         menu_folder,
         _tag(WIX, "Component"),
@@ -264,7 +264,7 @@ def generate(
         {
             "Id": "StudioShortcut",
             "Name": label,
-            "Target": "[INSTALLFOLDER]shims\\chxchx-studio.cmd",
+            "Target": "[INSTALLFOLDER]shims\\chxstudio-gui.cmd",
             "WorkingDirectory": "INSTALLFOLDER",
             "Icon": "ChxChxIcon",
             "IconIndex": "0",

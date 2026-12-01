@@ -2,7 +2,10 @@
 
 ## Sin publicar
 
-(nada todavía)
+- **El producto pasa a llamarse ChxStudio.** Un solo comando, `chxstudio` (sin argumentos abre Studio; `chxstudio studio .`, `chxstudio tui .`, `chxstudio doctor`…). Desaparecen `chxchx-tech` y `chxchx`; la ventana de Studio es `chxstudio-gui`, y los paquetes e instaladores se llaman `chxstudio-*`.
+- **Tus datos se conservan:** la carpeta `~/.chxchx-tech-lead` pasa sola a `~/.chxstudio` (se mueve una vez y el nombre viejo queda como enlace). `CHXCHX_TECH_HOME` sigue valiendo como respaldo de `CHXSTUDIO_HOME`. Un proyecto con `.ai/chxchx-tech.toml` sigue funcionando tal cual; los proyectos nuevos usan `.ai/chxstudio.toml`.
+- **Al actualizar con `install.sh`** se retiran los comandos, el lanzador y la entrada del menú con los nombres viejos (solo los que instaló ChxChx). El nodo local instalado como servicio hay que reinstalarlo una vez: `chxstudio node service install`.
+- **No cambian** (son contratos con datos y archivos que ya existen): los esquemas `chxchx.*`, el servicio de agentes `chxchx-agent-adapter`, las marcas `chxchx-tech:start/end` de los bloques administrados, las skills `chxchx-*`, el repositorio `chxchx-dev/chxchx-tech-lead` y, en Windows, las carpetas y claves del registro del instalador.
 
 ## 0.7.3 — Enlaces y códigos fáciles de usar, y el logo
 

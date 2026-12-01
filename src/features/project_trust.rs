@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use time::OffsetDateTime;
 
 const TRUST_FILE: &str = "trusted_projects.json";
-const CONFIG_FILE: &str = ".ai/chxchx-tech.toml";
 
 #[derive(Clone)]
 pub struct ProjectTrustPlan {
@@ -29,8 +28,7 @@ pub fn plan_project_trust(path: &Path, desired_trust: bool) -> Result<ProjectTru
     let overview = inspect_project(path)?;
     let root = PathBuf::from(overview.project.root);
     let config_digest = config_digest(&root)?;
-    let home =
-        application_home().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())?;
+    let home = application_home().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())?;
     let trust_path = home.join(TRUST_FILE);
     if fs::symlink_metadata(&trust_path).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
         return Err("trusted_projects.json es un enlace simbólico; no se modificó".to_owned());
@@ -152,7 +150,7 @@ fn config_digest(root: &Path) -> Result<String, String> {
     if ai_directory.exists() && !ai_directory.is_dir() {
         return Err(".ai existe y no es un directorio".to_owned());
     }
-    let path = root.join(CONFIG_FILE);
+    let path = crate::features::project_config_path::path(root);
     let bytes = match fs::symlink_metadata(&path) {
         Ok(metadata) if metadata.file_type().is_symlink() => {
             return Err(

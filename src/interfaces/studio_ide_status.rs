@@ -62,7 +62,7 @@ pub(super) fn status_bar(state: &Dashboard) -> Element<'_, Message> {
     let brand = container(
         row![
             brand::mark(13.0),
-            text("ChxChx").size(11).font(design::UI_BOLD)
+            text("ChxStudio").size(11).font(design::UI_BOLD)
         ]
         .spacing(6)
         .align_y(iced::Center),

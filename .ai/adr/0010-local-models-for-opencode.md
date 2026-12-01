@@ -22,17 +22,17 @@ permite subirla por petición. ADR 0002 solo añadió el agente
   con herramientas y tamaños de la biblioteca de Ollama), `local_model_fit`
   (estimación de encaje: GPU, GPU+RAM, CPU o no cabe), `ollama` (adapter),
   `opencode_local_config` y `local_models_setup` (orquestación).
-- Superficies: `chxchx-tech local-models status|setup` y
-  `chxchx-tech bridge local-models` (esquema `chxchx.local-models`). `setup --json`
+- Superficies: `chxstudio local-models status|setup` y
+  `chxstudio bridge local-models` (esquema `chxchx.local-models`). `setup --json`
   emite eventos `chxchx.local-models-event` (`step`, `progress`, `preview`, `done`, `error`).
 - Ollama: lecturas y descargas por su API HTTP documentada (`/api/version`,
   `/api/tags`, `/api/pull` con progreso); la variante con contexto ampliado se crea con la
   CLI oficial `ollama create` y un Modelfile (`<modelo>-ctx32k`), que comparte los pesos
-  del modelo base. ChxChx **no instala Ollama**: solo muestra el método oficial.
+  del modelo base. ChxStudio **no instala Ollama**: solo muestra el método oficial.
 - Configuración: se fusiona en el `opencode.json` **del proyecto**, de forma aditiva e
   idempotente (solo `provider.ollama` y, con `--set-default`, `model`), con escritura
   atómica, `--dry-run` con vista previa y backup en un área propia
-  (`~/.chxchx-tech-lead/backups-opencode/`). No se usa `backup_project`: su
+  (`~/.chxstudio/backups-opencode/`). No se usa `backup_project`: su
   `restore_backup` borra los archivos gestionados ausentes del backup y un backup
   parcial haría que `rollback` eliminara `AGENTS.md` y `.ai/`. No se toca la
   configuración global de OpenCode ni se edita `opencode.jsonc`.
@@ -67,7 +67,7 @@ permite subirla por petición. ADR 0002 solo añadió el agente
   variantes `-ctx<N>k` por `DELETE /api/delete` (variantes primero, base al final) y los
   retira de `opencode.json` con backup. Si el `model` predeterminado apuntaba a un modelo
   quitado, se elimina (OpenCode fallaría); el proveedor `ollama` solo se borra si queda
-  vacío y contiene únicamente lo que ChxChx escribió. Si el borrado en Ollama falla, no se
+  vacío y contiene únicamente lo que ChxStudio escribió. Si el borrado en Ollama falla, no se
   toca la configuración. Solo se quitan modelos del catálogo.
 - Modelos cargados: `/api/ps` (mejor esfuerzo) alimenta `ollama.loaded` y `models[].loaded`;
   Studio los muestra en el encabezado y como "En memoria" en la tabla.

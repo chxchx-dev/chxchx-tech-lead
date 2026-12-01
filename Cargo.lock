@@ -585,7 +585,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "chxchx-tech"
+name = "chxstudio"
 version = "0.7.3"
 dependencies = [
  "arboard",

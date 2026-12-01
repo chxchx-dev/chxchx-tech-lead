@@ -94,7 +94,7 @@ pub fn Projects() -> Element {
                 Some(list) if list.is_empty() => rsx! {
                     div { class: "card",
                         h3 { "No hay proyectos de confianza" }
-                        p { class: "muted", "En la PC, concede confianza a un proyecto con " code { "chxchx-tech workspace trust" } ". Un dispositivo solo ve los de confianza." }
+                        p { class: "muted", "En la PC, concede confianza a un proyecto con " code { "chxstudio workspace trust" } ". Un dispositivo solo ve los de confianza." }
                     }
                 },
                 Some(list) => rsx! {
@@ -270,7 +270,7 @@ pub fn Devices() -> Element {
             section { class: "page",
                 div { class: "card",
                     h3 { "Dispositivos" }
-                    p { class: "muted", "Solo un administrador puede ver y desvincular dispositivos. Desde la PC: " code { "chxchx-tech node devices" } "." }
+                    p { class: "muted", "Solo un administrador puede ver y desvincular dispositivos. Desde la PC: " code { "chxstudio node devices" } "." }
                 }
             }
         };
@@ -321,7 +321,7 @@ pub fn Devices() -> Element {
             }
             div { class: "card",
                 h3 { "Vincular otro dispositivo" }
-                p { class: "muted", "Se hace en la PC, por seguridad: " code { "chxchx-tech node pair" } " crea un código de un solo uso." }
+                p { class: "muted", "Se hace en la PC, por seguridad: " code { "chxstudio node pair" } " crea un código de un solo uso." }
             }
         }
     }

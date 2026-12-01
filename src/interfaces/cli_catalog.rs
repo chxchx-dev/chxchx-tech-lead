@@ -72,7 +72,7 @@ pub(super) enum ModsCommand {
         #[arg(long)]
         apply: bool,
     },
-    /// Retira Mods administrados por ChxChx guardando antes un backup.
+    /// Retira Mods administrados por ChxStudio guardando antes un backup.
     Remove {
         #[arg(required = true)]
         names: Vec<String>,

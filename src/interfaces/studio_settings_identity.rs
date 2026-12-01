@@ -75,7 +75,7 @@ fn say(state: &mut Dashboard, text: impl Into<String>, failed: bool) {
 }
 
 fn save(state: &mut Dashboard, identity: &Identity) -> Result<(), String> {
-    let home = home().ok_or("No se pudo resolver la carpeta de ChxChx")?;
+    let home = home().ok_or("No se pudo resolver la carpeta de ChxStudio")?;
     identity::save_in(&home, identity)?;
     reload(state);
     Ok(())
@@ -127,7 +127,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
         Event::Picked(Some(path)) => {
             say(state, "Preparando la imagen…", false);
             let Some(home) = home() else {
-                say(state, "No se pudo resolver la carpeta de ChxChx", true);
+                say(state, "No se pudo resolver la carpeta de ChxStudio", true);
                 return Task::none();
             };
             return jobs::quiet(
@@ -153,7 +153,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
             Err(error) => say(state, error, true),
         },
         Event::ClearAvatar => match home()
-            .ok_or("No se pudo resolver la carpeta de ChxChx".to_owned())
+            .ok_or("No se pudo resolver la carpeta de ChxStudio".to_owned())
             .and_then(|home| identity::clear_avatar_in(&home))
         {
             Ok(()) => {
@@ -176,7 +176,7 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
         }
         Event::Reset => {
             let result = home()
-                .ok_or("No se pudo resolver la carpeta de ChxChx".to_owned())
+                .ok_or("No se pudo resolver la carpeta de ChxStudio".to_owned())
                 .and_then(|home| identity::reset_in(&home));
             match result {
                 Ok(()) => {
@@ -376,10 +376,8 @@ mod tests {
         let _guard = TEST_SERIAL
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
-        let dir = std::env::temp_dir().join(format!(
-            "chxchx-studio-identity-{name}-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("chxstudio-identity-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         *TEST_HOME

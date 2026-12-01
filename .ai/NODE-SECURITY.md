@@ -1,6 +1,6 @@
 # Seguridad del nodo local (H3)
 
-- Fecha: 2026-11-20. Alcance: `chxchx-tech node` con la feature `node` y el acceso por Tailscale
+- Fecha: 2026-11-20. Alcance: `chxstudio node` con la feature `node` y el acceso por Tailscale
   ([ADR 0017](adr/0017-local-node-and-remote-access.md), [plan](ROADMAP-HIBRIDO.md)).
 - **Esto es una autorrevisión del autor del código, no una auditoría independiente.** Sirve para
   decidir qué es seguro usar hoy; antes de exponer el nodo más allá de la tailnet propia hace
@@ -83,7 +83,7 @@ vista previa sin cambios, `--apply` idempotente, `401` sin token, `403` con el t
   nunca se manda: esos turnos se quedan locales, así no se pierde ni se amplía un permiso.
 - El servicio es de usuario (`systemd --user`, LaunchAgent, tarea `ONLOGON`), con `NoNewPrivileges`
   en Linux, sin root, sin tocar archivos del sistema; el archivo existente distinto se guarda como `.bak`.
-  Hereda `CHXCHX_TECH_HOME` si estaba definido. `loginctl enable-linger` no se activa solo.
+  Hereda `CHXSTUDIO_HOME` si estaba definido. `loginctl enable-linger` no se activa solo.
 - `start.log` (carpeta del nodo) solo contiene la salida de arranque del proceso; no guarda tokens.
 
 ## Actualizaciones firmadas y manager (H6)
@@ -96,7 +96,7 @@ vista previa sin cambios, `--apply` idempotente, `401` sin token, `403` con el t
   lanzamientos: protégelo y rótalo cambiando la clave pública en una versión firmada con la anterior.
 - Descarga con `curl` por HTTPS únicamente (`--proto =https`). No hay cadena de revocación ni
   protección contra volver a una versión anterior firmada (solo se acepta una más nueva).
-- `manager watch/recover` solo tocan lo que ChxChx creó (el nodo y las copias del servicio de agentes
+- `manager watch/recover` solo tocan lo que ChxStudio creó (el nodo y las copias del servicio de agentes
   bajo su carpeta); nunca ajustes de usuario ni proyectos.
 
 ## Identidad propia: rutas públicas de solo lectura
@@ -104,7 +104,7 @@ vista previa sin cambios, `--apply` idempotente, `401` sin token, `403` con el t
 `GET /api/v1/identity`, `GET /identity/avatar.png` y `GET /identity/theme.css` se sirven **sin token**: la
 pantalla de vinculación de un teléfono las necesita antes de estar vinculado. Solo dicen lo que la persona
 eligió mostrar (nombre, lema, imagen, colores), llegan por el mismo canal que la propia app web (loopback o su
-tailnet, con la comprobación de `Host`), no aceptan escritura (la identidad se cambia con `chxchx-tech identity`
+tailnet, con la comprobación de `Host`), no aceptan escritura (la identidad se cambia con `chxstudio identity`
 o en Studio, con acceso al equipo) y llevan las cabeceras de endurecimiento de siempre. La imagen se procesa al
 guardarla (se decodifica y se reescribe como PNG cuadrado de 256 px, con límites de tamaño y de memoria): no se
 sirven archivos de la persona tal cual, y se rechaza SVG por poder llevar scripts. El nombre solo admite

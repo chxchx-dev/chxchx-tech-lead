@@ -1,4 +1,4 @@
-//! `chxchx-tech identity`: the name in block letters, the line under it, the picture and the colors
+//! `chxstudio identity`: the name in block letters, the line under it, the picture and the colors
 //! that make this installation the person's own. What is set here shows in Studio and on every
 //! phone linked to the node. Nothing is deleted: what is replaced stays next to it as `.bak`.
 use crate::features::{identity, studio_preferences};
@@ -104,7 +104,7 @@ pub(super) fn run(command: IdentityCommand) -> Result<(), String> {
                 return Ok(());
             }
             let home = crate::features::project_profiles::application_home()
-                .ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+                .ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
             identity::reset_in(&home)?;
             println!("Identidad restablecida; lo anterior quedó como .bak.");
             Ok(())
@@ -206,7 +206,7 @@ fn set(
     if let Some(id) = &theme {
         if protocol::web_theme(id).is_none() {
             return Err(format!(
-                "Tema desconocido «{id}». Mira `chxchx-tech identity themes`."
+                "Tema desconocido «{id}». Mira `chxstudio identity themes`."
             ));
         }
         loaded.preferences.appearance.theme = id.clone();
@@ -214,7 +214,7 @@ fn set(
     // A ready-made pair sets both; `--accent` and `--accent2` then adjust either of them.
     if let Some(id) = &colors.pair {
         let (first, second) = protocol::color_pair(id).ok_or_else(|| {
-            format!("Degradado desconocido «{id}». Mira `chxchx-tech identity colors`.")
+            format!("Degradado desconocido «{id}». Mira `chxstudio identity colors`.")
         })?;
         loaded.preferences.appearance.accent = Some(first.to_owned());
         loaded.preferences.appearance.accent2 = Some(second.to_owned());

@@ -35,7 +35,7 @@ pub(super) fn title_bar(state: &Dashboard) -> Element<'_, Message> {
     let brand = container(
         row![
             brand::mark(20.0),
-            text("ChxChx").size(13).font(design::UI_BOLD)
+            text("ChxStudio").size(13).font(design::UI_BOLD)
         ]
         .spacing(6)
         .align_y(iced::Center),

@@ -1,4 +1,4 @@
-//! ChxChx brand assets, pre-scaled from `assets/` at the repository root, and the person's own
+//! ChxStudio brand assets, pre-scaled from `assets/` at the repository root, and the person's own
 //! identity (their name in block letters, their line and their picture) when they set one.
 use chxchx_protocol::{DEFAULT_NAME, DEFAULT_TAGLINE, Identity};
 use iced::widget::image::{self, Handle};
@@ -47,7 +47,7 @@ pub(super) fn apply(identity: &Identity, avatar: Option<Vec<u8>>) {
     }
 }
 
-/// The ChxChx mark, square, for chrome and empty states.
+/// The ChxStudio mark, square, for chrome and empty states.
 pub(super) fn mark(size: f32) -> image::Image<Handle> {
     let handle = if size <= 40.0 {
         &MARK_SMALL_HANDLE

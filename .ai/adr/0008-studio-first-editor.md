@@ -5,7 +5,7 @@
 
 ## Contexto
 
-ChxChx Studio ya es el editor nativo del producto, pero la TUI y la CLI todavía
+ChxStudio ya es el editor nativo del producto, pero la TUI y la CLI todavía
 dirigían al usuario a Sublime Text y generaban archivos `.sublime-project`.
 Instalar un editor externo dificultaba el primer uso y mantenía dos recorridos.
 
@@ -13,7 +13,7 @@ Instalar un editor externo dificultaba el primer uso y mantenía dos recorridos.
 
 - Los proyectos nuevos configuran `editor = "studio"`; `studio open` abre Studio
   explícitamente y `editor open` usa el editor configurado.
-- La paleta de la TUI abre ChxChx Studio y ya no ofrece preparar un proyecto de
+- La paleta de la TUI abre ChxStudio y ya no ofrece preparar un proyecto de
   Sublime. El adapter Sublime queda disponible para proyectos que lo configuren
   durante la migración gradual.
 - El launcher de Studio resuelve instalaciones user-local en Windows, macOS y

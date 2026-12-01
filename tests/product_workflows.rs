@@ -48,9 +48,9 @@ impl Sandbox {
     }
 
     fn cli(&self, args: impl IntoIterator<Item = OsString>) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_chxchx-tech"))
+        Command::new(env!("CARGO_BIN_EXE_chxstudio"))
             .args(args)
-            .env("CHXCHX_TECH_HOME", &self.home)
+            .env("CHXSTUDIO_HOME", &self.home)
             .env("PATH", &self.bin)
             .output()
             .expect("run the Rust CLI")
@@ -102,15 +102,15 @@ fn minimal_init_previews_without_writes_and_apply_is_idempotent() {
 
     let applied = sandbox.cli(command(&["init", "--minimal", "--apply"], &sandbox.project));
     assert_success(&applied);
-    assert!(sandbox.path(".ai/chxchx-tech.toml").is_file());
+    assert!(sandbox.path(".ai/chxstudio.toml").is_file());
     assert!(sandbox.path(".ai/memory").is_dir());
-    let config_before = fs::read(sandbox.path(".ai/chxchx-tech.toml")).unwrap();
+    let config_before = fs::read(sandbox.path(".ai/chxstudio.toml")).unwrap();
     let registry_before = fs::read(sandbox.home.join("projects.json")).unwrap();
 
     let repeated = sandbox.cli(command(&["init", "--minimal", "--apply"], &sandbox.project));
     assert_success(&repeated);
     assert_eq!(
-        fs::read(sandbox.path(".ai/chxchx-tech.toml")).unwrap(),
+        fs::read(sandbox.path(".ai/chxstudio.toml")).unwrap(),
         config_before
     );
     assert_eq!(
@@ -228,7 +228,7 @@ fn configured_processes_require_trust_and_support_dry_run_start_stop_and_listing
     let sandbox = Sandbox::new();
     fs::create_dir_all(sandbox.path(".ai")).unwrap();
     fs::write(
-        sandbox.path(".ai/chxchx-tech.toml"),
+        sandbox.path(".ai/chxstudio.toml"),
         "version=2\n[workspace]\nname='fixture'\n[[workspace.processes]]\nid='worker'\nlabel='Worker'\ncommand=['/bin/sleep','30']\ncwd='.'\n",
     ).unwrap();
 
@@ -303,7 +303,7 @@ fn short_lived_configured_process_records_its_exit_and_exposes_a_bounded_log_tai
     let sandbox = Sandbox::new();
     fs::create_dir_all(sandbox.path(".ai")).unwrap();
     fs::write(
-        sandbox.path(".ai/chxchx-tech.toml"),
+        sandbox.path(".ai/chxstudio.toml"),
         r#"version=2
 [workspace]
 name='fixture'
@@ -393,7 +393,7 @@ fn workspace_lifecycle_previews_auto_start_and_preserves_active_suspended_and_st
     let sandbox = Sandbox::new();
     fs::create_dir_all(sandbox.path(".ai")).unwrap();
     fs::write(
-        sandbox.path(".ai/chxchx-tech.toml"),
+        sandbox.path(".ai/chxstudio.toml"),
         "version=2\n[workspace]\nname='Lifecycle fixture'\nauto_start=true\n[[workspace.processes]]\nid='worker'\nlabel='Worker'\ncommand=['/bin/sleep','30']\ncwd='.'\nauto_start=true\n",
     )
     .unwrap();
@@ -523,7 +523,7 @@ fn a_project_goes_from_empty_to_prepared_and_back_with_previews_and_backups() {
         "AGENTS.md",
         "CLAUDE.md",
         ".ai/PROJECT.md",
-        ".ai/chxchx-tech.toml",
+        ".ai/chxstudio.toml",
     ] {
         assert!(sandbox.path(file).is_file(), "{file} was not created");
     }
@@ -602,14 +602,14 @@ impl Sandbox {
     /// Runs the CLI as a terminal would, with extra environment variables. The color variables of
     /// the machine running the tests are cleared first so the result does not depend on them.
     fn cli_with(&self, args: &[&str], env: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_chxchx-tech"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_chxstudio"));
         command
             .args(args)
             .env_remove("NO_COLOR")
             .env_remove("CLICOLOR_FORCE")
             .env_remove("FORCE_COLOR")
             .env("TERM", "xterm-256color")
-            .env("CHXCHX_TECH_HOME", &self.home)
+            .env("CHXSTUDIO_HOME", &self.home)
             .env("PATH", &self.bin);
         for (key, value) in env {
             command.env(key, value);
@@ -684,7 +684,7 @@ fn previews_and_failures_keep_their_words_with_color() {
     let plain_version = text(&sandbox.cli_with(&["version"], &[]));
     assert_eq!(
         plain_version.trim(),
-        format!("ChxChx Tech {}", env!("CARGO_PKG_VERSION"))
+        format!("ChxStudio Tech {}", env!("CARGO_PKG_VERSION"))
     );
 
     // Errors are colored on stderr but still start with the word scripts look for.
@@ -707,10 +707,10 @@ fn previews_and_failures_keep_their_words_with_color() {
 fn a_closed_pipe_ends_the_command_quietly_instead_of_panicking() {
     use std::process::Stdio;
     let sandbox = Sandbox::new();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_chxchx-tech"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_chxstudio"))
         .args(["skills", "list"])
         .arg(&sandbox.project)
-        .env("CHXCHX_TECH_HOME", &sandbox.home)
+        .env("CHXSTUDIO_HOME", &sandbox.home)
         .env("PATH", &sandbox.bin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -731,7 +731,7 @@ fn headless(sandbox: &Sandbox, program: &str, args: &[&str], env: &[(&str, &str)
         .env_remove("DISPLAY")
         .env_remove("WAYLAND_DISPLAY")
         .env("SSH_CONNECTION", "test")
-        .env("CHXCHX_TECH_HOME", &sandbox.home)
+        .env("CHXSTUDIO_HOME", &sandbox.home)
         .env("PATH", &sandbox.bin);
     for (key, value) in env {
         command.env(key, value);
@@ -742,11 +742,11 @@ fn headless(sandbox: &Sandbox, program: &str, args: &[&str], env: &[(&str, &str)
 #[test]
 fn one_command_serves_everything_and_a_pipe_gets_the_help() {
     let sandbox = Sandbox::new();
-    let tech = env!("CARGO_BIN_EXE_chxchx-tech");
+    let tech = env!("CARGO_BIN_EXE_chxstudio");
     let help = text(&headless(&sandbox, tech, &[], &[]));
     for word in [
         "Con un solo comando",
-        "chxchx-tech ~/mi-proyecto",
+        "chxstudio ~/mi-proyecto",
         "Atajos: st",
     ] {
         assert!(help.contains(word), "{word:?} missing from {help}");
@@ -754,7 +754,7 @@ fn one_command_serves_everything_and_a_pipe_gets_the_help() {
     // The short name is the same program.
     let short = text(&headless(
         &sandbox,
-        env!("CARGO_BIN_EXE_chxchx"),
+        env!("CARGO_BIN_EXE_chxstudio"),
         &["--version"],
         &[],
     ));
@@ -792,7 +792,7 @@ fn commands_of_the_earlier_cli_fail_with_the_place_their_function_moved_to() {
         );
     }
     let unknown = sandbox.cli(["quizas"].map(OsString::from));
-    assert!(String::from_utf8_lossy(&unknown.stderr).contains("no es un comando de ChxChx"));
+    assert!(String::from_utf8_lossy(&unknown.stderr).contains("no es un comando de ChxStudio"));
 }
 
 #[test]
@@ -931,7 +931,7 @@ fn connectors_are_previewed_then_written_for_every_agent_and_removed_without_tou
     ]));
     assert!(again.contains("todo está actualizado"), "{again}");
 
-    // Removing takes only what ChxChx added.
+    // Removing takes only what ChxStudio added.
     assert_success(&run(&[
         "connectors",
         "remove",
@@ -956,10 +956,10 @@ fn a_secret_never_reaches_the_project_and_custom_servers_and_mistakes_are_handle
     let sandbox = Sandbox::new();
     let project = sandbox.project.display().to_string();
     let run = |words: &[&str], env: &[(&str, &str)]| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_chxchx-tech"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_chxstudio"));
         command.args(words).arg("--path").arg(&project);
         command
-            .env("CHXCHX_TECH_HOME", &sandbox.home)
+            .env("CHXSTUDIO_HOME", &sandbox.home)
             .env("PATH", &sandbox.bin);
         for (k, v) in env {
             command.env(k, v);
@@ -1086,7 +1086,7 @@ fn worker_project(sandbox: &Sandbox, name: &str) -> PathBuf {
     let folder = sandbox.root.join(name);
     fs::create_dir_all(folder.join(".ai")).unwrap();
     fs::write(
-        folder.join(".ai/chxchx-tech.toml"),
+        folder.join(".ai/chxstudio.toml"),
         format!("version=2\n[workspace]\nname='{name}'\nauto_start=true\n[[workspace.processes]]\nid='worker'\nlabel='Worker'\ncommand=['/bin/sleep','30']\ncwd='.'\nauto_start=true\n"),
     )
     .unwrap();
@@ -1161,7 +1161,7 @@ fn a_switch_that_cannot_start_the_target_leaves_the_others_alone() {
     let untrusted = sandbox.root.join("sin-confianza");
     fs::create_dir_all(untrusted.join(".ai")).unwrap();
     fs::write(
-        untrusted.join(".ai/chxchx-tech.toml"),
+        untrusted.join(".ai/chxstudio.toml"),
         "version=2\n[workspace]\nname='x'\n",
     )
     .unwrap();
@@ -1260,9 +1260,9 @@ fn tools_install_previews_skips_what_is_present_and_runs_uv_for_the_rest() {
     .unwrap();
     fs::set_permissions(&uv, fs::Permissions::from_mode(0o755)).unwrap();
     let run = |args: &[&str]| {
-        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_chxchx-tech"));
+        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_chxstudio"));
         cmd.args(args)
-            .env("CHXCHX_TECH_HOME", &sandbox.home)
+            .env("CHXSTUDIO_HOME", &sandbox.home)
             .env("PATH", &sandbox.bin)
             .env("UV_TOOL_BIN_DIR", &tools);
         cmd.output().unwrap()

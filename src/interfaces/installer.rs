@@ -100,7 +100,7 @@ impl Installer {
         self.status = match action {
             Action::Install => format!("Instalando canal {}…", self.channel),
             Action::DryRun => format!("Verificando descargas del canal {}…", self.channel),
-            Action::Uninstall => "Desinstalando ChxChx…".into(),
+            Action::Uninstall => "Desinstalando ChxStudio…".into(),
         };
         spawn_installer(action, self.channel, sender);
     }
@@ -171,7 +171,7 @@ impl Installer {
         let actions = row![
             button(text("Verificar sin instalar"))
                 .on_press_maybe((!self.running).then_some(Message::DryRun)),
-            button(text("Instalar ChxChx"))
+            button(text("Instalar ChxStudio"))
                 .on_press_maybe((!self.running).then_some(Message::Install)),
             button(text("Desinstalar"))
                 .on_press_maybe((!self.running).then_some(Message::Uninstall)),
@@ -181,8 +181,8 @@ impl Installer {
         .align_y(iced::Alignment::Center);
         let log = self.output.iter().cloned().collect::<Vec<_>>().join("\n");
         let content = column![
-            text("Instalador de ChxChx").size(30),
-            text("Instala Studio, los comandos de ChxChx y sus extras requeridos: Basic Memory y Serena. Las herramientas vienen incluidas; el instalador necesita conexión para descargar Studio y sus componentes generales."),
+            text("Instalador de ChxStudio").size(30),
+            text("Instala Studio, los comandos de ChxStudio y sus extras requeridos: Basic Memory y Serena. Las herramientas vienen incluidas; el instalador necesita conexión para descargar Studio y sus componentes generales."),
             actions,
             text(&self.status).size(16),
             scrollable(container(text(log).font(iced::Font::MONOSPACE).size(12)).padding(12))
@@ -210,7 +210,7 @@ impl Installer {
 
 pub fn run() -> iced::Result {
     iced::application(Installer::new, Installer::update, Installer::view)
-        .title("Instalador de ChxChx")
+        .title("Instalador de ChxStudio")
         .window(iced::window::Settings {
             size: iced::Size::new(760.0, 560.0),
             min_size: Some(iced::Size::new(560.0, 420.0)),
@@ -246,13 +246,13 @@ fn run_script(
     let mut command = Command::new("/bin/bash");
     command
         .arg(script)
-        .env("CHXCHX_INSTALLER_GUI", "1")
+        .env("CHXSTUDIO_INSTALLER_GUI", "1")
         .env("UV_NO_PROGRESS", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     if let Some(bundle) = bundled_required_tools() {
-        command.env("CHXCHX_REQUIRED_TOOLS_BUNDLE", bundle);
+        command.env("CHXSTUDIO_REQUIRED_TOOLS_BUNDLE", bundle);
     }
     match action {
         Action::DryRun => {
@@ -296,15 +296,14 @@ fn bundled_required_tools() -> Option<std::path::PathBuf> {
             } else {
                 "x86_64"
             };
-            executable_dir
-                .parent()?
-                .join("Resources")
-                .join(format!("chxchx-required-tools-macos-{architecture}.tar.gz"))
+            executable_dir.parent()?.join("Resources").join(format!(
+                "chxstudio-required-tools-macos-{architecture}.tar.gz"
+            ))
         };
         #[cfg(target_os = "linux")]
         let candidate = executable_dir
             .parent()?
-            .join("chxchx-required-tools-linux-x86_64.tar.gz");
+            .join("chxstudio-required-tools-linux-x86_64.tar.gz");
         let metadata = std::fs::symlink_metadata(&candidate).ok()?;
         (metadata.is_file() && !metadata.file_type().is_symlink()).then_some(candidate)
     }

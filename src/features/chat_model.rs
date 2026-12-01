@@ -1,5 +1,5 @@
 //! Transcript of a visual agent chat, built from the `chxchx.agent-event` v1 lines that
-//! `chxchx-tech agent chat` prints. It owns no process and no widgets, so it is tested headless;
+//! `chxstudio agent chat` prints. It owns no process and no widgets, so it is tested headless;
 //! Studio renders it. Same behavior as the legacy Studio's model, which this replaces.
 use serde_json::Value;
 

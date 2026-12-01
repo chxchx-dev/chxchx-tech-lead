@@ -24,7 +24,7 @@ tiene base de datos: usa JSON/JSONL con escritura atómica, y SQLite solo aparec
    una copia antes.
 3. **SQLite directo en Rust.** `rusqlite` con `bundled` (versión exacta, FTS5 incluido) detrás de
    la feature `hive` y de un único adapter, `integrations/sqlite.rs`. Sin Python, servicios ni MCP
-   para la base de la extensión. Los agentes acceden por `chxchx-tech hive …`, nunca editando el
+   para la base de la extensión. Los agentes acceden por `chxstudio hive …`, nunca editando el
    archivo. Modo WAL, claves foráneas activas, migraciones numeradas y una sola conexión de
    escritura por proyecto.
 4. **Una base por proyecto, en los datos de la app** (`<home>/hive/<clave-de-proyecto>.db`), nunca en

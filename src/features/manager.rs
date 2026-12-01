@@ -3,7 +3,7 @@
 //! It is pure: it takes `Facts` (read by `integrations::manager_probe`) and returns an inventory and
 //! a plan. Nothing here touches the machine, so the same facts always give the same plan and the
 //! plan can be shown before anything is done. Only changes that are safe to repeat and that belong to
-//! ChxChx itself are marked `Auto`; everything else is explained and left to the person.
+//! ChxStudio itself are marked `Auto`; everything else is explained and left to the person.
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Facts {
@@ -19,7 +19,7 @@ pub struct Facts {
     pub node_service_installed: bool,
     pub tailscale: Option<String>,
     pub memory_percent: Option<f64>,
-    /// Free space where ChxChx keeps its files.
+    /// Free space where ChxStudio keeps its files.
     pub disk_free_bytes: Option<u64>,
 }
 
@@ -50,7 +50,7 @@ pub enum Auto {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Fix {
     Auto(Auto),
-    /// What the person has to do; ChxChx does not do it.
+    /// What the person has to do; ChxStudio does not do it.
     Manual(String),
 }
 
@@ -209,7 +209,7 @@ pub fn plan(facts: &Facts) -> Vec<Step> {
             item: "node",
             why: "El servicio está instalado pero el nodo no responde.".into(),
             fix: Fix::Manual(
-                "Mira `systemctl --user status chxchx-node` (Linux) o `chxchx-tech node start` para ver el error."
+                "Mira `systemctl --user status chxchx-node` (Linux) o `chxstudio node start` para ver el error."
                     .into(),
             ),
         });
@@ -234,7 +234,7 @@ pub fn plan(facts: &Facts) -> Vec<Step> {
         steps.push(Step {
             item: "disk",
             why: "Queda poco espacio libre (menos de 2 GiB).".into(),
-            fix: Fix::Manual("Libera espacio; ChxChx no borra tus archivos.".into()),
+            fix: Fix::Manual("Libera espacio; ChxStudio no borra tus archivos.".into()),
         });
     }
     steps

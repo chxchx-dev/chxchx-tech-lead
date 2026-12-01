@@ -84,7 +84,7 @@ impl ProcessSummary {
 }
 
 pub fn config_from_project(root: &Path) -> Result<ResourceConfig, String> {
-    let path = root.join(".ai/chxchx-tech.toml");
+    let path = root.join(".ai/chxstudio.toml");
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -878,7 +878,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("chxchx-resources-{}", std::process::id()));
         std::fs::create_dir_all(root.join(".ai")).unwrap();
         std::fs::write(
-            root.join(".ai/chxchx-tech.toml"),
+            root.join(".ai/chxstudio.toml"),
             "version=2\n[workspace]\nname='demo'\n[workspace.resources]\nwarn_memory_percent=72\ncritical_memory_percent=88\nmax_agents=4\n",
         )
         .unwrap();
@@ -887,7 +887,7 @@ mod tests {
         assert_eq!(config.critical_memory_percent, 88);
         assert_eq!(config.max_agents, 4);
         std::fs::write(
-            root.join(".ai/chxchx-tech.toml"),
+            root.join(".ai/chxstudio.toml"),
             "version=2\n[workspace]\nname='demo'\n[workspace.resources]\nwarn_memory_percent=90\ncritical_memory_percent=70\n",
         )
         .unwrap();

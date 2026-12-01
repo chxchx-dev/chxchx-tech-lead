@@ -1,4 +1,4 @@
-# ADR 0005: Distribución pública del preview de ChxChx Studio
+# ADR 0005: Distribución pública del preview de ChxStudio
 
 - Estado: Aceptada
 - Fecha: 2026-10-14

@@ -8,7 +8,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub const CHAT_PANEL_REQUEST_MARKER: &str =
-    "Primera solicitud del usuario en el panel de chat de ChxChx Studio:";
+    "Primera solicitud del usuario en el panel de chat de ChxStudio:";
 
 const CONTEXT_FILES: [&str; 5] = [
     "AGENTS.md",
@@ -28,15 +28,16 @@ pub fn new_chat_prompt(project_root: &Path) -> String {
     let memory_project = memory_project(project_root);
     let scope = match memory_project {
         Some(project) => format!(
-            "El proyecto Basic Memory autorizado para este chat es `{project}` (campo `memory_project` de `.ai/chxchx-tech.toml`). Si llamas herramientas Basic Memory, especifica exactamente ese nombre en `project`; no reutilices un `project_id` tomado de otro proyecto, del historial de herramientas o del proyecto predeterminado. Si no puedes fijar ese ámbito, no llames la herramienta."
+            "El proyecto Basic Memory autorizado para este chat es `{project}` (campo `memory_project` de `.ai/chxstudio.toml`). Si llamas herramientas Basic Memory, especifica exactamente ese nombre en `project`; no reutilices un `project_id` tomado de otro proyecto, del historial de herramientas o del proyecto predeterminado. Si no puedes fijar ese ámbito, no llames la herramienta."
         ),
-        None => "Este proyecto no declara `memory_project` en `.ai/chxchx-tech.toml`; no consultes ni escribas Basic Memory. Usa únicamente archivos locales del proyecto.".to_owned(),
+        None => "Este proyecto no declara `memory_project` en `.ai/chxstudio.toml`; no consultes ni escribas Basic Memory. Usa únicamente archivos locales del proyecto.".to_owned(),
     };
     format!("{NEW_CHAT_PROMPT}\n\nÁmbito de memoria obligatorio: {scope}")
 }
 
 fn memory_project(project_root: &Path) -> Option<String> {
-    let config = fs::read_to_string(project_root.join(".ai/chxchx-tech.toml")).ok()?;
+    let config =
+        fs::read_to_string(crate::features::project_config_path::path(project_root)).ok()?;
     let parsed = config.parse::<toml::Table>().ok()?;
     parsed
         .get("memory_project")

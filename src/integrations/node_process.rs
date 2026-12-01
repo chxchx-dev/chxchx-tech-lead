@@ -1,9 +1,9 @@
 //! Starts the local node as a background process of this user, from Studio ("Iniciar el nodo").
 //!
-//! The node is the `chxchx-tech node start` command, so this needs a `chxchx-tech` built with the
+//! The node is the `chxstudio node start` command, so this needs a `chxstudio` built with the
 //! node in it. The process is detached: it has its own process group, so closing Studio (or the
 //! terminal that opened it) does not stop it, and it writes to a log file rather than to a pipe
-//! Studio would have to keep open. For starting at every login, see `chxchx-tech node service`.
+//! Studio would have to keep open. For starting at every login, see `chxstudio node service`.
 
 use crate::features::node_state;
 use crate::integrations::executable_search::{agent_path, find_in};
@@ -14,13 +14,13 @@ use std::time::Duration;
 
 fn program_name() -> &'static str {
     if cfg!(windows) {
-        "chxchx-tech.exe"
+        "chxstudio.exe"
     } else {
-        "chxchx-tech"
+        "chxstudio"
     }
 }
 
-/// The `chxchx-tech` that goes with this program: next to it when installed, else on the `PATH`.
+/// The `chxstudio` that goes with this program: next to it when installed, else on the `PATH`.
 pub fn locate() -> Option<PathBuf> {
     let beside = std::env::current_exe()
         .ok()
@@ -29,7 +29,7 @@ pub fn locate() -> Option<PathBuf> {
     beside.or_else(|| find_in(program_name(), &agent_path()))
 }
 
-/// Starts the node and waits a moment to see it did not exit at once. A `chxchx-tech` built
+/// Starts the node and waits a moment to see it did not exit at once. A `chxstudio` built
 /// without the node says so and stops, and that message is what the person gets.
 pub fn start() -> Result<(), String> {
     // With the user service installed (Linux), the service is the one way to start the node: a loose
@@ -39,9 +39,9 @@ pub fn start() -> Result<(), String> {
         return result;
     }
     let program = locate().ok_or(
-        "No encuentro `chxchx-tech`. Instala el paquete completo o ejecuta `chxchx-tech node start` en una terminal.",
+        "No encuentro `chxstudio`. Instala el paquete completo o ejecuta `chxstudio node start` en una terminal.",
     )?;
-    let dir = node_state::dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let dir = node_state::dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     node_state::create_private_dir(&dir)?;
     let log = dir.join("start.log");
     let sink = OpenOptions::new()

@@ -1,4 +1,4 @@
-//! `chxchx-tech jobs`: run an agent turn without Studio and look at jobs afterwards.
+//! `chxstudio jobs`: run an agent turn without Studio and look at jobs afterwards.
 use crate::features::jobs::{self, JobRunner, JobStore, ProductExecutor};
 use chxchx_protocol::{
     AccessMode, AgentTurnSpec, IdempotencyKey, Job, JobEvent, JobEventBody, JobId, JobSpec,
@@ -28,7 +28,7 @@ pub(super) enum JobsCommand {
     /// El trabajo queda guardado: si este comando se corta, aparece como `interrupted`.
     /// Sin nadie que apruebe, cada permiso o pregunta del agente se rechaza y se anota.
     Run {
-        /// Alias del proyecto (`chxchx-tech projects list`).
+        /// Alias del proyecto (`chxstudio projects list`).
         #[arg(long)]
         project: String,
         #[arg(long, value_enum)]
@@ -71,7 +71,7 @@ pub(super) enum AccessArg {
 }
 
 pub(super) fn run(command: JobsCommand) -> Result<(), String> {
-    let dir = jobs::default_dir().ok_or("No se pudo resolver CHXCHX_TECH_HOME")?;
+    let dir = jobs::default_dir().ok_or("No se pudo resolver CHXSTUDIO_HOME")?;
     match command {
         JobsCommand::List { json } => {
             let list = jobs::read(&dir)?;
@@ -161,7 +161,7 @@ fn run_turn(
             .and_then(|dir| crate::features::node_state::read_info(&dir));
         match node {
             Some(node) => format!(
-                "El nodo está en marcha (http://127.0.0.1:{}) y administra los trabajos: envía el turno a su API o detenlo con `chxchx-tech node stop`.",
+                "El nodo está en marcha (http://127.0.0.1:{}) y administra los trabajos: envía el turno a su API o detenlo con `chxstudio node stop`.",
                 node.port
             ),
             None => error,
@@ -178,7 +178,7 @@ fn run_turn(
     let events = runner.subscribe();
     let job = runner.submit(spec, key).map_err(|error| error.message)?;
     println!(
-        "Trabajo {} · `chxchx-tech jobs show {} --events`",
+        "Trabajo {} · `chxstudio jobs show {} --events`",
         job.id, job.id
     );
     if job.state.is_terminal() {

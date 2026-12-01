@@ -1,4 +1,4 @@
-//! Proyectos: the projects ChxChx knows about, and syncing their guides in one go.
+//! Proyectos: the projects ChxStudio knows about, and syncing their guides in one go.
 use super::app::{App, Kind};
 use super::preview::Preview;
 use super::theme::*;

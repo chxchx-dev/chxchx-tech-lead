@@ -1,7 +1,7 @@
 //! The visual chat's connection to the agents.
 //!
 //! Claude Code turns (and its hidden handoff summary) run directly from Rust: see
-//! `claude_runner`. Codex and OpenCode still go through `chxchx-tech agent chat` of the Python
+//! `claude_runner`. Codex and OpenCode still go through `chxstudio agent chat` of the Python
 //! CLI, which this module finds, probes and drives. Either way Rust owns the visible transcript
 //! and Claude's live control responses.
 pub use crate::integrations::agent_catalog::{AgentOptions, ModelOption};

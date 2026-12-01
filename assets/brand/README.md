@@ -1,4 +1,4 @@
-# Marca de ChxChx
+# Marca de ChxStudio
 
 - `logo-420.png`, `mark-256.png`, `mark-40.png`, `chxchx.ico`: el logo (el nudo en X) y su isotipo.
 - La **mascota** (el personaje encapuchado con la máscara sonriente, el mismo del prompt `CHXCHX-DEV` del

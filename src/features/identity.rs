@@ -174,7 +174,7 @@ pub fn reset_in(home: &Path) -> Result<(), String> {
 }
 
 fn here() -> Result<PathBuf, String> {
-    application_home().ok_or_else(|| "No se pudo resolver CHXCHX_TECH_HOME".to_owned())
+    application_home().ok_or_else(|| "No se pudo resolver CHXSTUDIO_HOME".to_owned())
 }
 
 pub fn load() -> Identity {

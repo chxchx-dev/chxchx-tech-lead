@@ -62,7 +62,7 @@ await step("sin sesión se pide un código y el botón espera a tenerlo", async 
   await page.goto(`${base}/`);
   await page.locator(".pairing h1").waitFor({ timeout: 10_000 });
   assert.equal(await page.getByRole("button", { name: "Vincular" }).isDisabled(), true);
-  assert.match(await page.locator("body").innerText(), /chxchx-tech node pair/);
+  assert.match(await page.locator("body").innerText(), /chxstudio node pair/);
   await page.screenshot({ path: `${shots}01-pairing.png` });
 });
 
@@ -109,7 +109,7 @@ await step("la identidad propia (nombre, lema, imagen y tema) llega a la pantall
   assert.match(factory.tagline, /control plane local/);
   assert.match(factory.avatar, /^\/img\/mascot/);
 
-  // Lo que la persona configura con `chxchx-tech identity set`.
+  // Lo que la persona configura con `chxstudio identity set`.
   const picture = `${here}../../../assets/brand/mark-256.png`;
   env(`cli identity set --name "ana dev" --tagline "mi taller de agentes" --accent "#f472b6" --theme light --web-theme studio --avatar ${picture}`);
   await page.reload();
@@ -391,7 +391,7 @@ await step("la app arranca sin red desde el service worker", async () => {
   env("stop");
   await p.reload();
   await p.locator(".app").waitFor({ timeout: 15_000 });
-  assert.equal(await p.title(), "ChxChx");
+  assert.equal(await p.title(), "ChxStudio");
   await p.locator(".banner").waitFor({ timeout: 20_000 });
   await p.screenshot({ path: `${shots}10-offline-start.png` });
   env("restart");

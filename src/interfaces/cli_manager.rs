@@ -1,5 +1,5 @@
-//! `chxchx-tech manager status|plan|apply`: what this machine has, what is missing, and doing the
-//! part of it that belongs to ChxChx (ADR 0017, H6). `plan` only shows; `apply` does the automatic
+//! `chxstudio manager status|plan|apply`: what this machine has, what is missing, and doing the
+//! part of it that belongs to ChxStudio (ADR 0017, H6). `plan` only shows; `apply` does the automatic
 //! steps and says what is left for the person; running it again changes nothing.
 use crate::features::manager::{self, Auto, Facts, Fix, Health, Step};
 use crate::integrations::manager_probe;
@@ -36,7 +36,7 @@ pub(super) enum ManagerCommand {
         #[arg(long, default_value_t = 15)]
         interval: u64,
     },
-    /// Repara lo que es de ChxChx: copias viejas del servicio de agentes y su copia rota.
+    /// Repara lo que es de ChxStudio: copias viejas del servicio de agentes y su copia rota.
     Recover {
         #[arg(long)]
         dry_run: bool,
@@ -51,7 +51,7 @@ pub(super) enum ManagerCommand {
         #[arg(long)]
         public_file: Option<std::path::PathBuf>,
     },
-    /// Hace los pasos automáticos del plan (los que son de ChxChx y se pueden repetir).
+    /// Hace los pasos automáticos del plan (los que son de ChxStudio y se pueden repetir).
     Apply {
         /// Solo muestra lo que haría.
         #[arg(long)]
@@ -100,7 +100,7 @@ fn update(apply: bool, dev: bool) -> Result<(), String> {
     use crate::integrations::self_update as upd;
     let current = env!("CARGO_PKG_VERSION");
     let work = crate::features::project_profiles::application_home()
-        .ok_or("No se pudo resolver la carpeta de ChxChx.")?
+        .ok_or("No se pudo resolver la carpeta de ChxStudio.")?
         .join("manager")
         .join("update");
     let source = upd::GitHub { dev };
@@ -347,7 +347,7 @@ fn apply(facts: &Facts, dry_run: bool) -> Result<(), String> {
         }
     }
     if left > 0 {
-        println!("\nQuedan {left} paso(s) que no puede hacer ChxChx por ti (arriba).");
+        println!("\nQuedan {left} paso(s) que no puede hacer ChxStudio por ti (arriba).");
     }
     Ok(())
 }

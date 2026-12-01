@@ -1,6 +1,6 @@
 //! Where a running node says where it is (`node.json`) and the token its local clients use.
 //!
-//! Both live in `<CHXCHX_TECH_HOME>/node/`, readable only by this user. The token is what proves
+//! Both live in `<CHXSTUDIO_HOME>/node/`, readable only by this user. The token is what proves
 //! a request comes from someone who can read this user's files; the node also refuses requests
 //! that are not addressed to loopback (see the node API).
 

@@ -312,7 +312,7 @@ pub(in crate::interfaces::studio) fn confirm_bar(
         text(format!("¿Eliminar {what}?"))
             .size(12)
             .font(design::UI_BOLD),
-        text("Se mueve a la papelera de ChxChx y puedes deshacerlo desde el explorador.")
+        text("Se mueve a la papelera de ChxStudio y puedes deshacerlo desde el explorador.")
             .size(11)
             .color(design::muted()),
     ]

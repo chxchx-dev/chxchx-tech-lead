@@ -285,7 +285,7 @@ pub fn run_with_file(path: PathBuf, file: Option<PathBuf>) -> Result<(), String>
             let mut state = Dashboard {
                 terminal: terminal::State::default(),
                 agents: agents::State {
-                    auto_chat: std::env::var("CHXCHX_STUDIO_CHAT")
+                    auto_chat: std::env::var("CHXSTUDIO_STUDIO_CHAT")
                         .ok()
                         .filter(|id| !id.is_empty()),
                     ..agents::State::default()
@@ -324,8 +324,8 @@ pub fn run_with_file(path: PathBuf, file: Option<PathBuf>) -> Result<(), String>
             };
             session::apply(&mut state);
             settings::apply(&state);
-            // A page to open at start, for screenshots and tests (like `CHXCHX_STUDIO_CHAT`).
-            if std::env::var("CHXCHX_STUDIO_PAGE").ok().as_deref() == Some("settings") {
+            // A page to open at start, for screenshots and tests (like `CHXSTUDIO_STUDIO_CHAT`).
+            if std::env::var("CHXSTUDIO_STUDIO_PAGE").ok().as_deref() == Some("settings") {
                 state.page = Page::Settings;
             }
             // Settings can be the first page (the session restores it): its Identity card reads
@@ -398,7 +398,7 @@ pub fn run_with_file(path: PathBuf, file: Option<PathBuf>) -> Result<(), String>
         actions::update,
         ide::view,
     )
-    .title(|state: &Dashboard| format!("{} — ChxChx Studio", chrome::project_name(state)))
+    .title(|state: &Dashboard| format!("{} — ChxStudio", chrome::project_name(state)))
     .theme(|_: &Dashboard| design::theme())
     .scale_factor(|state: &Dashboard| state.session.scale())
     .default_font(design::UI)
@@ -411,11 +411,11 @@ pub fn run_with_file(path: PathBuf, file: Option<PathBuf>) -> Result<(), String>
             icon: brand::window_icon(),
             ..Default::default()
         };
-        // Wayland finds the icon through the app id (it matches `chxchx-studio.desktop`): without one
+        // Wayland finds the icon through the app id (it matches `chxstudio.desktop`): without one
         // the desktop shows a generic letter instead of the logo.
         #[cfg(target_os = "linux")]
         {
-            window.platform_specific.application_id = "chxchx-studio".to_owned();
+            window.platform_specific.application_id = "chxstudio".to_owned();
         }
         window
     })
@@ -478,5 +478,5 @@ pub fn run_with_file(path: PathBuf, file: Option<PathBuf>) -> Result<(), String>
         iced::Subscription::batch(subscriptions)
     })
     .run()
-    .map_err(|error| format!("No se pudo abrir ChxChx Studio: {error}"))
+    .map_err(|error| format!("No se pudo abrir ChxStudio: {error}"))
 }

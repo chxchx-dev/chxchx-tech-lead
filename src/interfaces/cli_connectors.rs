@@ -36,7 +36,7 @@ pub(super) enum ConnectorsCommand {
         #[arg(long)]
         apply: bool,
     },
-    /// Quita conectores que ChxChx añadió (nunca los que configuraste distinto a mano).
+    /// Quita conectores que ChxStudio añadió (nunca los que configuraste distinto a mano).
     Remove {
         #[arg(required = true)]
         names: Vec<String>,
