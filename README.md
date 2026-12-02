@@ -276,3 +276,9 @@ los procesos e integraciones externas viven en `integrations/`. Más reglas en [
 ## Estado
 
 Versión `0.7.4`. Los modelos locales ya tienen diagnóstico, instalación, retirada y configuración nativos en Rust. El historial de chat se restaura y reinicia en Rust, y Studio backfillea en segundo plano solicitudes explícitas desde Codex, Claude y OpenCode. `old-version/` se eliminó: el chat de Claude corre desde Rust, el de Codex y OpenCode desde el servicio `agent-adapter`, y el actualizador avisa y abre la descarga. Falta QA nativa en Windows/macOS y verificar los builds de release con el servicio empaquetado.
+
+## Licencia y atribución
+
+El código propio de ChxStudio se distribuye bajo la [licencia MIT](LICENSE). Puedes usarlo, modificarlo y distribuirlo, incluso en productos comerciales o de marca blanca, conservando el aviso de copyright y la licencia en las copias o partes sustanciales que distribuyas. El software se ofrece sin garantías, en los términos de la licencia.
+
+Los componentes de terceros, dependencias y herramientas incluidas en instaladores mantienen sus propias licencias y avisos; consulta sus condiciones por separado. La licencia del código no concede por sí sola derechos sobre nombres, logotipos o marcas.
