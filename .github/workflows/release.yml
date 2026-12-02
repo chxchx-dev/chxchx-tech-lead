@@ -190,6 +190,15 @@ jobs:
         with:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v5
+      - name: Parse the PowerShell installers and checks
+        shell: pwsh
+        run: |
+          foreach ($file in @('packaging/install.ps1', 'scripts/build_windows_msi.ps1', 'scripts/test_windows_msi.ps1', 'scripts/verify_windows_binaries.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path, [ref]$tokens, [ref]$errors)
+            if ($errors.Count) { throw "$($file): $($errors.Message -join '; ')" }
+          }
       - name: Build the locked offline Python tools bundle
         shell: pwsh
         run: |

@@ -73,6 +73,7 @@ $InstallerDir = Join-Path $AppParent 'installer'
 $StartMenuDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $ArpKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ChxChxStudio'
 $LegacyLauncher = Join-Path $AppParent 'chxstudio-dev.cmd'
+$OldLauncherMarks = @('CHXCHX_STUDIO_LAUNCHER', 'CHXCHX_STUDIO_DEV_LAUNCHER')
 
 function Test-ManagedFile([string]$Path, [string[]]$Marks) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
@@ -288,7 +289,10 @@ try {
         throw "Ya existe $Launcher y no está administrado por ChxStudio. No lo sobrescribí."
     }
     if ($Update) {
-        $Existing = if ($CliOnly) { Test-ManagedFile $Shim @('CHXSTUDIO_CLI_SHIM') } else { (Test-ManagedFile $Launcher $LauncherMarks) -or (Test-ManagedFile $LegacyLauncher @('CHXSTUDIO_STUDIO_DEV_LAUNCHER')) }
+        # Earlier versions used chxchx-studio.cmd. The package marker stays compatible across the rename.
+        $ManagedInstall = Get-ChildItem -LiteralPath $AppParent -Directory -Filter "$Channel-*" -ErrorAction SilentlyContinue |
+            Where-Object { Test-ManagedDirectory $_.FullName } | Select-Object -First 1
+        $Existing = (Test-ManagedFile $Launcher $LauncherMarks) -or ($null -ne $ManagedInstall)
         if (-not $Existing) { throw '-Update requiere una instalación previa administrada por ChxStudio.' }
     }
     if (-not $CliOnly -and (Test-Path -LiteralPath $StartMenu)) {
@@ -480,6 +484,22 @@ try {
         $Shortcut.Save()
         # El acceso antiguo (preview anterior) apuntaba al launcher de la carpeta raíz: se retira si era de ChxStudio.
         if (Test-ManagedFile $LegacyLauncher @('CHXSTUDIO_STUDIO_DEV_LAUNCHER')) { Remove-Item -LiteralPath $LegacyLauncher -Force }
+        $OldName = if ($Channel -eq 'dev') { 'chxchx-studio-dev.cmd' } else { 'chxchx-studio.cmd' }
+        $OldLabel = if ($Channel -eq 'dev') { 'ChxChx Studio Dev' } else { 'ChxChx Studio' }
+        $OldLauncher = Join-Path $ShimDir $OldName
+        if (Test-ManagedFile $OldLauncher $OldLauncherMarks) {
+            $OldLink = Join-Path $StartMenuDir "$OldLabel.lnk"
+            if (Test-Path -LiteralPath $OldLink -PathType Leaf) {
+                $OldShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($OldLink)
+                if ($OldShortcut.TargetPath -eq $OldLauncher) { Remove-Item -LiteralPath $OldLink -Force }
+            }
+            Remove-Item -LiteralPath $OldLauncher -Force
+        }
+        foreach ($OldCommand in @('chxchx-tech.cmd', 'chxchx.cmd')) {
+            $OldShim = Join-Path $ShimDir $OldCommand
+            if (Test-ManagedFile $OldShim @('CHXCHX_CLI_SHIM')) { Remove-Item -LiteralPath $OldShim -Force }
+        }
+
     }
 
     # ---- Una copia del instalador y la entrada en "Aplicaciones instaladas" para poder desinstalar -----------------------------------------
