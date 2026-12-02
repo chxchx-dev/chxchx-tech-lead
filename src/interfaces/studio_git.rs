@@ -77,6 +77,9 @@ pub(super) struct State {
     pub badges: HashMap<String, char>,
     pub dirty_dirs: HashSet<String>,
     polling: bool,
+    /// Bumped whenever a change starts or ends. A read that began before it is out of date
+    /// (it may still show the branch we just left) and is dropped instead of applied.
+    epoch: u64,
 }
 
 impl Default for State {
@@ -105,6 +108,7 @@ impl Default for State {
             badges: HashMap::new(),
             dirty_dirs: HashSet::new(),
             polling: false,
+            epoch: 0,
         }
     }
 }

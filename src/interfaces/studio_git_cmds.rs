@@ -8,11 +8,13 @@ type DiffJob = Box<dyn FnOnce(&Repository) -> Result<String, GitFailure> + Send>
 pub(in crate::interfaces::studio) fn init(state: &mut Dashboard) -> Task<Message> {
     let (project, trusted) = (state.root.clone(), trusted(state));
     state.git.busy = Some("Creando el repositorio…");
+    state.git.epoch += 1;
     jobs::run(
         state,
         move || Repository::init(&project, trusted),
         |state, result| {
             state.git.busy = None;
+            state.git.epoch += 1;
             match result {
                 Ok(_) => say(state, true, "Repositorio Git creado."),
                 Err(failure) => say(state, false, failure.message),
@@ -67,11 +69,13 @@ pub(in crate::interfaces::studio) fn commit(state: &mut Dashboard, all: bool) ->
         return Task::none();
     }
     state.git.busy = Some("Guardando…");
+    state.git.epoch += 1;
     jobs::run(
         state,
         move || repo.commit(&message, all),
         |state, result| {
             state.git.busy = None;
+            state.git.epoch += 1;
             match result {
                 Ok(text) => {
                     state.git.commit_box = iced::widget::text_editor::Content::new();

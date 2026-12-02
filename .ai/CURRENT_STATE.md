@@ -1,5 +1,11 @@
 # Current State
 
+## Panel Git: errores con motivo y lecturas viejas (2026-12-02)
+
+- **Errores sin detalle:** `features/git/problem.rs` solo leía stderr; git escribe «nothing to commit» en stdout, así que guardar archivos sin cambios daba «Git terminó con el código 1». Ahora lee ambas salidas, ignora `hint:`, prefiere líneas `fatal:`/`error:`/`remote:` (hasta 3) y distingue `NothingToCommit` («ya no tienen cambios por guardar… actualiza el panel»). Un tiempo agotado también lo dice.
+- **Rama vieja tras crear/cambiar rama:** las lecturas del panel (refresco y sondeo) corren en hilos y podían llegar después del cambio, pisando el estado nuevo con el de la rama anterior. `Git.epoch` sube al empezar y terminar cada cambio y una lectura de una época anterior se descarta. El backend ya dejaba la rama nueva activa (prueba nueva).
+- Verificado en Linux: fmt, 728 + 6 + 22 pruebas (un test de `self_update` falló una vez bajo carga y pasa solo; parece intermitente). **No visto en pantalla.**
+
 ## Renombrado a ChxStudio (2026-12-01)
 
 - Comando único `chxstudio` (CLI/TUI; sin argumentos abre Studio), ventana `chxstudio-gui`, instalador visual `chxstudio-installer`; paquete Cargo y crate `chxstudio`. `chxchx-tech` y `chxchx` se retiraron. Assets: `chxstudio-*`.

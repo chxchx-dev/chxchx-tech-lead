@@ -290,3 +290,95 @@ fn the_history_does_not_show_stashes_as_commits() {
         "a stash adds commits ('On main: …', 'index on main: …') that are not history"
     );
 }
+
+#[test]
+fn a_failing_commit_hook_says_what_it_printed_even_on_stdout() {
+    let Some((_sandbox, repo)) = repository(true) else {
+        return;
+    };
+    write(&repo, "a.txt", "uno\n");
+    let hook = repo.root.join(".git/hooks/pre-commit");
+    fs::write(
+        &hook,
+        "#!/bin/sh\necho 'Falta el ticket en el mensaje'\nexit 1\n",
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let failure = repo
+        .commit_paths("mensaje", &["a.txt".to_owned()], true)
+        .unwrap_err();
+    assert!(
+        failure.message.contains("Falta el ticket"),
+        "message was: {}",
+        failure.message
+    );
+}
+
+#[test]
+fn a_new_branch_is_the_current_one_right_after_creating_it() {
+    let Some((_sandbox, repo)) = repository(true) else {
+        return;
+    };
+    write(&repo, "a.txt", "uno\n");
+    repo.commit_paths("primero", &["a.txt".to_owned()], true)
+        .unwrap();
+    repo.create_branch("trabajo", None).unwrap();
+    assert_eq!(repo.status().unwrap().head, "trabajo");
+    let branches = repo.branches().unwrap();
+    assert!(
+        branches
+            .iter()
+            .any(|branch| branch.name == "trabajo" && branch.current),
+        "{branches:?}"
+    );
+    assert!(
+        !branches
+            .iter()
+            .any(|branch| branch.name == "main" && branch.current)
+    );
+    write(&repo, "b.txt", "dos\n");
+    repo.commit_paths("segundo", &["b.txt".to_owned()], false)
+        .unwrap();
+    let on_main = git::run(&repo.root, &Run::new(["rev-parse", "main"]).read_only()).unwrap();
+    let on_work = git::run(&repo.root, &Run::new(["rev-parse", "trabajo"]).read_only()).unwrap();
+    assert_ne!(
+        on_main.text(),
+        on_work.text(),
+        "the commit went to the new branch"
+    );
+}
+
+#[test]
+fn pushing_a_branch_without_remote_or_upstream_explains_itself() {
+    let Some((_sandbox, repo)) = repository(true) else {
+        return;
+    };
+    write(&repo, "a.txt", "uno\n");
+    repo.commit_paths("primero", &["a.txt".to_owned()], true)
+        .unwrap();
+    repo.create_branch("trabajo", None).unwrap();
+    let failure = repo.push(None).unwrap_err();
+    assert!(!failure.message.trim().is_empty(), "{failure:?}");
+}
+
+#[test]
+fn committing_files_without_changes_says_so_instead_of_a_bare_exit_code() {
+    let Some((_sandbox, repo)) = repository(true) else {
+        return;
+    };
+    write(&repo, "a.txt", "uno\n");
+    repo.commit_paths("primero", &["a.txt".to_owned()], true)
+        .unwrap();
+    let failure = repo
+        .commit_paths("otra vez", &["a.txt".to_owned()], false)
+        .unwrap_err();
+    assert_eq!(failure.problem, Problem::NothingToCommit, "{failure:?}");
+    assert!(
+        failure.message.contains("ya no tienen cambios"),
+        "{failure:?}"
+    );
+}

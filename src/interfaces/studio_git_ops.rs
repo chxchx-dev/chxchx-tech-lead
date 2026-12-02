@@ -138,11 +138,14 @@ pub(in crate::interfaces::studio) fn refresh(state: &mut Dashboard) -> Task<Mess
     }
     let history = state.git.tab != git::Tab::Changes;
     let (project, trusted, known, history) = request(state, history);
+    let epoch = state.git.epoch;
     jobs::run(
         state,
         move || load(project, trusted, known, history),
-        |state, result| {
-            apply(state, result);
+        move |state, result| {
+            if state.git.epoch == epoch {
+                apply(state, result);
+            }
             Task::none()
         },
     )
@@ -157,11 +160,12 @@ pub(in crate::interfaces::studio) fn poll(state: &mut Dashboard) -> Task<Message
     // Only the status is read; the history reloads when the repository moved.
     let before = state.git.status.as_ref().map(|status| status.oid.clone());
     let (project, trusted, known, history) = request(state, false);
+    let epoch = state.git.epoch;
     jobs::quiet(
         move || load(project, trusted, known, history),
         move |state, result| {
             state.git.polling = false;
-            if state.git.busy.is_some() {
+            if state.git.busy.is_some() || state.git.epoch != epoch {
                 return Task::none();
             }
             apply(state, result);
@@ -204,12 +208,14 @@ pub(super) fn act(
         return Task::none();
     }
     state.git.busy = Some(label);
+    state.git.epoch += 1;
     state.git.confirm = None;
     jobs::run(
         state,
         move || job(repo),
         |state, result| {
             state.git.busy = None;
+            state.git.epoch += 1;
             match result {
                 Ok(text) => say(state, true, text),
                 Err(failure) => {

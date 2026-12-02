@@ -158,6 +158,7 @@ fn save(state: &mut Dashboard, groups: Vec<CommitGroup>, label: &'static str) ->
         .as_ref()
         .is_some_and(|status| status.initial);
     state.git.busy = Some(label);
+    state.git.epoch += 1;
     jobs::run(
         state,
         move || {
@@ -172,6 +173,7 @@ fn save(state: &mut Dashboard, groups: Vec<CommitGroup>, label: &'static str) ->
         },
         |state, (saved, failed)| {
             state.git.busy = None;
+            state.git.epoch += 1;
             // Saved groups leave the plan; the rest stays so the user can fix and retry.
             if failed.is_none()
                 && state
