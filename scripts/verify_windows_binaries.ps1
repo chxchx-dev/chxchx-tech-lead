@@ -1,5 +1,6 @@
 param(
-    [string]$BinDirectory = "target/release"
+    [string]$BinDirectory = "target/release",
+    [switch]$RequireAdapter
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,10 +37,8 @@ if (Test-Path -LiteralPath $vswhere) {
 if (-not $dumpbin) { throw 'No se encontró dumpbin.exe para verificar las dependencias de runtime.' }
 
 $directory = (Resolve-Path -LiteralPath $BinDirectory).Path
-$names = @('chxstudio-gui.exe', 'chxstudio.exe', 'chxchx.exe')
-if (Test-Path -LiteralPath (Join-Path $directory 'chxchx-agent-adapter.exe') -PathType Leaf) {
-    $names += 'chxchx-agent-adapter.exe'
-}
+$names = @('chxstudio-gui.exe', 'chxstudio.exe')
+if ($RequireAdapter) { $names += 'chxchx-agent-adapter.exe' }
 foreach ($name in $names) {
     $executable = Join-Path $directory $name
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {

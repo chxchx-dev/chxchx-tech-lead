@@ -208,12 +208,13 @@ pub(super) fn act(
     label: &'static str,
     job: impl FnOnce(Repository) -> Result<String, GitFailure> + Send + 'static,
 ) -> Task<Message> {
-    let Some(repo) = state.git.repo.clone() else {
+    let Some(mut repo) = state.git.repo.clone() else {
         return Task::none();
     };
     if state.git.busy.is_some() {
         return Task::none();
     }
+    repo.trusted = trusted(state);
     state.git.busy = Some(label);
     state.git.epoch += 1;
     state.git.confirm = None;

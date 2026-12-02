@@ -76,6 +76,13 @@ pub(super) fn row_for(entry: &GitEntry, kind: Kind) -> Element<'_, Message> {
         _ if entry.untracked() => DiffTarget::Untracked(entry.path.clone()),
         _ => DiffTarget::Unstaged(entry.path.clone()),
     };
+    let open = if kind == Kind::Conflict {
+        Event::Merge(super::super::super::git::merge::Action::Open(
+            entry.path.clone(),
+        ))
+    } else {
+        Event::OpenDiff(target)
+    };
     let mut line = row![
         badge(letter, tint(letter)),
         button(
@@ -95,7 +102,7 @@ pub(super) fn row_for(entry: &GitEntry, kind: Kind) -> Element<'_, Message> {
         .clip(true)
         .padding([3, 4])
         .style(styles::ghost(false))
-        .on_press(event(Event::OpenDiff(target))),
+        .on_press(event(open)),
     ]
     .spacing(4)
     .align_y(iced::Center);
@@ -114,7 +121,16 @@ pub(super) fn row_for(entry: &GitEntry, kind: Kind) -> Element<'_, Message> {
                 event(Event::Unstage(vec![entry.path.clone()])),
             ));
         }
-        Kind::Changed | Kind::Conflict => {
+        Kind::Conflict => {
+            line = line.push(
+                button(text("Resolver").size(10))
+                    .style(styles::secondary)
+                    .on_press(event(Event::Merge(
+                        super::super::super::git::merge::Action::Open(entry.path.clone()),
+                    ))),
+            );
+        }
+        Kind::Changed => {
             line = line
                 .push(small(
                     "undo",

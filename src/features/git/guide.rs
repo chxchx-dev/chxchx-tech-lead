@@ -59,17 +59,23 @@ pub fn guidance_for(status: &GitStatus, facts: &GuideFacts) -> Guidance {
                     "Hay {} archivos en conflicto",
                 ),
                 vec![
-                    "Abre cada archivo en conflicto y busca las marcas <<<<<<< ======= >>>>>>>."
-                        .into(),
+                    "Pulsa «Resolver» para comparar las versiones y preparar el resultado.".into(),
                     "Deja solo el código que quieras conservar y borra las marcas.".into(),
-                    "Prepara el archivo con + y, cuando no quede ninguno, guarda los cambios."
-                        .into(),
+                    "Pulsa «Guardar y preparar resultado» en cada archivo.".into(),
                     if facts.merge_in_progress {
-                        "¿Prefieres empezar de nuevo? Usa «Cancelar la fusión»: no pierdes lo que ya habías guardado.".into()
+                        "Cuando no queden conflictos, pulsa «Finalizar fusión».".into()
                     } else {
-                        "Si te equivocas, descarta el archivo con ↶ para volver a empezar.".into()
+                        "Sigue con la operación que abrió el conflicto desde Git.".into()
                     },
                 ],
+            )
+        } else if facts.merge_in_progress {
+            (
+                Tone::Info,
+                Situation::ReadyToCommit,
+                "git-commit",
+                "Fusión lista para revisar".to_owned(),
+                vec!["Revisa los archivos preparados y pulsa «Finalizar fusión».".into()],
             )
         } else if staged > 0 {
             let mut steps = vec![

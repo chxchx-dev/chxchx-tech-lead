@@ -1,5 +1,4 @@
-//! "Buscar actualizaciones": tells the person when a newer release is published and opens its
-//! page. Nothing is installed from here, so a failed check never touches the running Studio.
+//! The update dialog offers the stable installer and notes for the detected release.
 use super::*;
 use crate::integrations::studio_update::{self as update, Info};
 
@@ -24,6 +23,7 @@ pub(super) enum Event {
     Checked(Result<Info, String>),
     /// "Ver la descarga": opens the page of the new release.
     Download,
+    Installer,
     Opened(Result<(), String>),
     Close,
 }
@@ -51,11 +51,12 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
                 Err(error) => Phase::Failed(error),
             };
         }
-        Event::Download => {
+        Event::Download | Event::Installer => {
+            let installer = matches!(event, Event::Installer);
             if let Phase::Available(info) = state.update.phase.clone() {
                 return Task::perform(
                     async move {
-                        jobs::offload(move || update::open_download(&info))
+                        jobs::offload(move || update::open_download(&info, installer))
                             .await
                             .unwrap_or_else(|| Err("No se pudo abrir la descarga".into()))
                     },
@@ -97,7 +98,7 @@ pub(super) fn dialog(state: &Dashboard) -> Option<Element<'_, Message>> {
                 "refresh",
                 design::accent(),
                 "Buscando actualizaciones…",
-                "Consultando el último release publicado.".into(),
+                "Consultando la última versión estable.".into(),
                 Space::new().into(),
             ),
             Phase::UpToDate(info) => (
@@ -112,16 +113,20 @@ pub(super) fn dialog(state: &Dashboard) -> Option<Element<'_, Message>> {
                 design::accent(),
                 "Hay una versión nueva",
                 format!(
-                    "Tienes {} y está disponible {}. Descárgala de la página del release e instálala encima de la actual; tus proyectos y ajustes no cambian.",
+                    "Tienes {} y está disponible {}. Abre el instalador descargado y sigue sus pasos para actualizar.",
                     version(info),
                     info.latest
                 ),
                 row![
                     close(),
-                    button(text("Ver la descarga").size(12))
+                    button(text("Notas de la versión").size(12))
+                        .padding([7, 14])
+                        .style(styles::secondary)
+                        .on_press(Message::Update(Event::Download)),
+                    update::has_installer().then(|| button(text("Descargar instalador").size(12))
                         .padding([7, 14])
                         .style(styles::primary)
-                        .on_press(Message::Update(Event::Download)),
+                        .on_press(Message::Update(Event::Installer))),
                 ]
                 .spacing(10)
                 .into(),

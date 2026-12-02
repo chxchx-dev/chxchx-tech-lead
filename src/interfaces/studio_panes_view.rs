@@ -100,6 +100,9 @@ fn describe<'a>(state: &'a Dashboard, content: &'a Content) -> (&'static str, ic
         Content::Activity => ("bell", design::muted(), "Actividad".to_owned()),
         Content::Local => ("cpu", design::tint_green(), "Modelos locales".to_owned()),
         Content::Chat(id) => {
+            if let Some(name) = brand::white_label() {
+                return ("sparkle", design::accent(), name);
+            }
             let label = state
                 .chat
                 .chats
@@ -113,10 +116,16 @@ fn describe<'a>(state: &'a Dashboard, content: &'a Content) -> (&'static str, ic
             let title = tab.map_or_else(
                 || "Terminal".to_owned(),
                 |t| {
+                    let label = match t.kind {
+                        terminal::Kind::Agent(_) => {
+                            brand::white_label().unwrap_or_else(|| t.title.clone())
+                        }
+                        _ => t.title.clone(),
+                    };
                     if t.exited {
-                        format!("{} · terminó", t.title)
+                        format!("{label} · terminó")
                     } else {
-                        t.title.clone()
+                        label
                     }
                 },
             );

@@ -14,6 +14,8 @@ pub(super) struct State {
     /// What the person is typing, not saved yet.
     name: String,
     tagline: String,
+    white_label: bool,
+    assistant_name: String,
     /// What is saved.
     saved: Identity,
     has_avatar: bool,
@@ -26,6 +28,8 @@ pub(in crate::interfaces::studio) enum Event {
     Load,
     Name(String),
     Tagline(String),
+    WhiteLabel(bool),
+    AssistantName(String),
     Apply,
     PickAvatar,
     Picked(Option<PathBuf>),
@@ -64,6 +68,8 @@ fn reload(state: &mut Dashboard) {
     own.has_avatar = avatar.is_some();
     own.name = saved.name.clone();
     own.tagline = saved.tagline.clone();
+    own.white_label = saved.white_label.is_some();
+    own.assistant_name = saved.white_label.clone().unwrap_or_default();
     brand::apply(&saved, avatar);
     own.saved = saved;
     own.loaded = true;
@@ -96,8 +102,19 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
             state.settings.identity.tagline = value.chars().take(120).collect();
             state.settings.identity.notice.clear();
         }
+        Event::WhiteLabel(enabled) => {
+            state.settings.identity.white_label = enabled;
+            state.settings.identity.notice.clear();
+        }
+        Event::AssistantName(value) => {
+            state.settings.identity.assistant_name = value.chars().take(80).collect();
+            state.settings.identity.notice.clear();
+        }
         Event::Apply => {
             let own = &state.settings.identity;
+            let white_label_changed = own.white_label != own.saved.white_label.is_some()
+                || (own.white_label
+                    && Some(own.assistant_name.trim()) != own.saved.white_label.as_deref());
             let result = normalize_name(&own.name).and_then(|name| {
                 normalize_tagline(&own.tagline).map(|tagline| Identity {
                     name,
@@ -105,7 +122,15 @@ pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
                     ..own.saved.clone()
                 })
             });
+            let result = result.and_then(|mut identity| {
+                identity.white_label = own
+                    .white_label
+                    .then(|| chxchx_protocol::normalize_white_label(&own.assistant_name))
+                    .transpose()?;
+                Ok(identity)
+            });
             match result.and_then(|identity| save(state, &identity)) {
+                Ok(()) if white_label_changed => say(state, "Identidad guardada en Studio.", false),
                 Ok(()) => say(state, "Guardado. La app web lo muestra al recargar.", false),
                 Err(error) => say(state, error, true),
             }
@@ -231,9 +256,37 @@ pub(super) fn card(state: &Dashboard) -> Element<'_, Message> {
     let preview_line = typed_line
         .clone()
         .unwrap_or_else(|_| own.saved.tagline.clone());
-    let changed = typed_name.as_deref().ok() != Some(own.saved.name.as_str())
+    let assistant = own
+        .white_label
+        .then(|| chxchx_protocol::normalize_white_label(&own.assistant_name))
+        .transpose();
+    let changed = assistant.as_ref().ok() != Some(&own.saved.white_label)
+        || typed_name.as_deref().ok() != Some(own.saved.name.as_str())
         || typed_line.as_deref().ok() != Some(own.saved.tagline.as_str());
-    let valid = typed_name.is_ok() && typed_line.is_ok();
+    let valid = typed_name.is_ok() && typed_line.is_ok() && assistant.is_ok();
+    let mut white_label = column![
+        iced::widget::checkbox(own.white_label)
+            .label("Marca blanca")
+            .on_toggle(|enabled| send(Event::WhiteLabel(enabled))),
+        hint(
+            "Muestra tu nombre en el chat. Los proveedores aparecen en el selector al desplegarlo.",
+            false
+        ),
+    ]
+    .spacing(5);
+    if own.white_label {
+        white_label = white_label.push(
+            text_input("Nombre del asistente (p. ej. AlanIA)", &own.assistant_name)
+                .on_input(|value| send(Event::AssistantName(value)))
+                .on_submit(send(Event::Apply))
+                .size(12)
+                .padding([6, 10])
+                .style(styles::input),
+        );
+        if let Err(error) = assistant {
+            white_label = white_label.push(hint(error, true));
+        }
+    }
 
     let preview = row![
         brand::mascot(72.0),
@@ -337,6 +390,7 @@ pub(super) fn card(state: &Dashboard) -> Element<'_, Message> {
         preview,
         field("Nombre", name_input.into(), name_hint),
         field("Lema", line_input.into(), line_hint),
+        white_label,
         row![apply, Space::new().width(Fill)].align_y(iced::Center),
         picture,
         web,
@@ -430,6 +484,25 @@ mod tests {
                 "the box shows what was saved"
             );
             assert_eq!(super::brand::tagline(), "mi taller", "Studio draws it");
+        });
+    }
+
+    #[test]
+    fn white_label_saves_the_exact_spelling_and_can_be_disabled() {
+        in_a_home("white-label", |state| {
+            event(state, Event::Load);
+            event(state, Event::WhiteLabel(true));
+            event(state, Event::Apply);
+            assert!(state.settings.identity.failed);
+            event(state, Event::AssistantName("  AlanIA  ".into()));
+            event(state, Event::Apply);
+            assert_eq!(
+                identity::load_in(&home().unwrap()).white_label.as_deref(),
+                Some("AlanIA")
+            );
+            event(state, Event::WhiteLabel(false));
+            event(state, Event::Apply);
+            assert_eq!(identity::load_in(&home().unwrap()).white_label, None);
         });
     }
 

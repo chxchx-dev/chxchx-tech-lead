@@ -186,7 +186,7 @@ fn agents_action(state: &Dashboard) -> Element<'_, Message> {
     let active = state.editor.explorer && state.shell.side == Side::Agents;
     let base = rail_action(
         "sparkle",
-        "Agentes: abrir Claude Code, Codex u OpenCode",
+        "Abrir el selector de asistentes",
         active,
         Message::Shell(ShellEvent::ToggleSide(Side::Agents)),
     );

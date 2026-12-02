@@ -28,6 +28,9 @@ pub struct Identity {
     /// the device (light or dark) instead.
     pub web_theme: String,
     pub avatar_rev: Option<u64>,
+    /// Optional presentation name for the desktop assistant.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub white_label: Option<String>,
 }
 
 impl Default for Identity {
@@ -37,6 +40,7 @@ impl Default for Identity {
             tagline: DEFAULT_TAGLINE.to_owned(),
             web_theme: "studio".to_owned(),
             avatar_rev: None,
+            white_label: None,
         }
     }
 }
@@ -72,6 +76,10 @@ impl Identity {
                 "studio".to_owned()
             },
             avatar_rev: self.avatar_rev,
+            white_label: self
+                .white_label
+                .as_deref()
+                .and_then(|name| normalize_white_label(name).ok()),
         }
     }
 
@@ -91,6 +99,15 @@ impl Identity {
             revision: String::new(),
         }
     }
+}
+
+/// Keeps the chosen spelling for plain text labels in Studio.
+pub fn normalize_white_label(input: &str) -> Result<String, String> {
+    let name = input.trim();
+    if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
+        return Err("Escribe un nombre de 1 a 40 caracteres, en una sola línea.".into());
+    }
+    Ok(name.to_owned())
 }
 
 /// Upper case, letters, digits, spaces, `-` and `.`; between 1 and [`MAX_NAME`] characters.
@@ -995,6 +1012,7 @@ mod tests {
             tagline: "a\u{7}b".to_owned(),
             web_theme: "rojo".to_owned(),
             avatar_rev: Some(3),
+            white_label: None,
         };
         let clean = broken.sanitized();
         assert_eq!(clean.name, DEFAULT_NAME);

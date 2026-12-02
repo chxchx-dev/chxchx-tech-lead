@@ -103,6 +103,18 @@ function Assert-AppOpens([string]$Root) {
     foreach ($Path in @($Tech, $Helper, $Python, $Studio)) {
         if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "La instalación está incompleta; falta $Path." }
     }
+    $LauncherName = if ($Channel -eq 'dev') { 'chxstudio-dev.cmd' } else { 'chxstudio-gui.cmd' }
+    $Launcher = Join-Path $Root "shims\$LauncherName"
+    $Shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($StartMenuShortcut)
+    if ($Shortcut.TargetPath -ne $Launcher -or -not (Test-Path -LiteralPath $Launcher -PathType Leaf)) {
+        throw "El acceso del menú Inicio no apunta al lanzador instalado: $($Shortcut.TargetPath)."
+    }
+    $Shim = Join-Path $Root 'shims\chxstudio.cmd'
+    & $Shim --version
+    if ($LASTEXITCODE -ne 0) { throw 'El comando chxstudio del PATH no funciona.' }
+    foreach ($Command in @('status', 'init', 'rollback', 'workspace', 'projects', 'integrate', 'connectors', 'skills', 'packs', 'mods', 'local-models', 'hive', 'jobs', 'connection', 'identity', 'manager', 'node', 'agent', 'doctor', 'tui', 'studio', 'version', 'process', 'resources', 'tools')) {
+        Invoke-Executable $Tech @($Command, '--help') "chxstudio $Command --help"
+    }
     Invoke-Executable $Tech @('--version') 'El CLI Rust instalado'
     Invoke-Executable $Helper @('contract') 'El servicio de agentes instalado'
     Invoke-Executable $Python @('--version') 'El runtime Python incluido'
@@ -146,7 +158,7 @@ try {
     foreach ($Command in @('basic-memory.exe', 'bm.exe', 'serena.exe')) {
         Invoke-Executable (Join-Path $SharedTools $Command) @('--help') "El extra $Command instalado por el MSI"
     }
-    $RequiredToolsRoot = Join-Path $env:LOCALAPPDATA 'ChxStudio\required-tools'
+    $RequiredToolsRoot = Join-Path $env:LOCALAPPDATA 'ChxChxStudio\required-tools'
     if (-not (Get-ChildItem -LiteralPath $RequiredToolsRoot -Directory -ErrorAction SilentlyContinue |
         Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'bundle-manifest.txt') } | Select-Object -First 1)) {
         throw 'El MSI no conservó el bundle offline que usan los entornos Basic Memory y Serena.'

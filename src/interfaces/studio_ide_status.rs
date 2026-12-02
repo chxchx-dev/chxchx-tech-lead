@@ -47,10 +47,14 @@ fn agents_segment(state: &Dashboard) -> Element<'_, Message> {
         (None, true, _) => (design::muted(), format!("Agentes {available}/{total}")),
     };
     styles::tip(
-        button(segment("sparkle", tint, label))
-            .padding([0, 4])
-            .style(styles::ghost(false))
-            .on_press(Message::Shell(shell::Event::ShowSide(shell::Side::Agents))),
+        button(segment(
+            "sparkle",
+            tint,
+            brand::white_label().unwrap_or(label),
+        ))
+        .padding([0, 4])
+        .style(styles::ghost(false))
+        .on_press(Message::Shell(shell::Event::ShowSide(shell::Side::Agents))),
         "Abrir el panel de agentes",
         iced::widget::tooltip::Position::Top,
     )

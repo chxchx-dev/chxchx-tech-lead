@@ -165,9 +165,9 @@ símbolos y tablas; si la rediriges o usas `NO_COLOR`, sigue siendo el texto pla
 
 ### Windows
 
-La release ofrece un [MSI x64 por usuario](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-windows-x86_64.msi), sin permisos de administrador. La copia versionada de 0.6.3 también está en [GitHub](https://github.com/chxchx-dev/chxchx-tech-lead/blob/dev/installers/windows/v0.6.3/chxstudio-windows-x86_64.msi), con su SHA-256 al lado. Como alternativa, `install.ps1` descarga el ZIP y verifica cada SHA-256 contra el manifiesto del release. Ambos caminos traen un bundle de Basic Memory y Serena con versiones fijadas; `install.ps1` lo descarga y el MSI lo incluye, así que estas herramientas no se descargan desde PyPI.
+La release ofrece un [MSI x64 por usuario](https://github.com/chxchx-dev/chxchx-tech-lead/releases/latest/download/chxstudio-windows-x86_64.msi), sin permisos de administrador. Como alternativa, `install.ps1` descarga el ZIP y verifica cada SHA-256 contra el manifiesto del release. Ambos caminos traen un bundle de Basic Memory y Serena con versiones fijadas; `install.ps1` lo descarga y el MSI lo incluye, así que estas herramientas no se descargan desde PyPI.
 
-El MSI se instala en `%LOCALAPPDATA%\Programs\ChxStudio\stable-X.Y.Z`. Incluye los ejecutables Rust, el runtime privado del servicio de agentes, `uv.exe` y el bundle offline de Basic Memory y Serena. Al actualizar, fuerza la reinstalación desde el bundle para reemplazar versiones anteriores; el entorno de herramientas y sus intérpretes quedan en datos de usuario y sobreviven al cambio de versión del MSI. Los shims de sus comandos quedan en PATH. Tanto el MSI como `install.ps1` crean shims para todos los comandos Rust `chxchx-*` incluidos, también los que se añadan en futuras versiones. El workflow añade al manifiesto los paquetes y sus SHA-256 y comprueba el ciclo silencioso de instalar, abrir, actualizar y desinstalar antes de publicarlos. El script de ZIP no modifica una instalación MSI del mismo canal. Por decisión del dueño, los instaladores no llevan firma digital y se destinan al uso personal y conocidos; Windows puede mostrar SmartScreen.
+El MSI se instala en `%LOCALAPPDATA%\Programs\ChxChxStudio\stable-X.Y.Z`. Incluye los ejecutables Rust, el runtime privado del servicio de agentes, `uv.exe` y el bundle offline de Basic Memory y Serena. Al actualizar, fuerza la reinstalación desde el bundle para reemplazar versiones anteriores; el entorno de herramientas y sus intérpretes quedan en datos de usuario y sobreviven al cambio de versión del MSI. Los shims de sus comandos quedan en PATH. Tanto el MSI como `install.ps1` crean shims para todos los comandos Rust `chxstudio*` incluidos, también los que se añadan en futuras versiones. El workflow añade al manifiesto los paquetes y sus SHA-256 y comprueba el ciclo silencioso de instalar, abrir, actualizar y desinstalar antes de publicarlos. El script de ZIP no modifica una instalación MSI del mismo canal. Por decisión del dueño, los instaladores no llevan firma digital y se destinan al uso personal y conocidos; Windows puede mostrar SmartScreen.
 
 Para seguir instalando con el método actual, usa `-DryRun` antes de modificar el equipo:
 
@@ -226,11 +226,11 @@ cargo run --release --features visual-installer --bin chxstudio-installer
 
 ## Actualizaciones
 
-**Ayuda → Buscar actualizaciones…** consulta el canal que sigue tu instalación (`stable` o `dev`), descarga el
-paquete, verifica su SHA-256 y lo instala; tus proyectos y ajustes no cambian. Mantiene **una sola instalación por
-canal** (la nueva y, hasta la siguiente actualización, la que estaba abierta): no se acumulan `ChxStudio 0.5.2`,
-`0.5.3`… una junto a otra. Cada push a `dev` renueva la vista previa `studio-dev-preview` (canal `dev`). Publicar la versión estable: subir un tag `vX.Y.Z` (`git tag v0.6.0 && git push origin v0.6.0`) publica esa versión estable; o Actions →
-*Studio release (Rust)* → *Run workflow* para elegir el canal (`dev` o `stable`) y, con `publish` desmarcado, solo armar y revisar los paquetes. Las novedades de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+**Ayuda → Buscar actualizaciones…** consulta la última versión estable. **Descargar instalador** abre
+la descarga de tu plataforma en el navegador. Abre el archivo descargado para actualizar y usa
+**Notas de la versión** para consultar los cambios. El MSI actualiza una instalación MSI del mismo
+canal y conserva los datos del usuario. Si instalaste Windows mediante `install.ps1`, sigue usando
+`install.ps1 -Update`. Los equipos de pruebas pueden bajar el [preview de dev](https://github.com/chxchx-dev/chxchx-tech-lead/releases/tag/studio-dev-preview).
 
 ## Seguridad
 
@@ -275,4 +275,4 @@ los procesos e integraciones externas viven en `integrations/`. Más reglas en [
 
 ## Estado
 
-Versión `0.6.3`. Los modelos locales ya tienen diagnóstico, instalación, retirada y configuración nativos en Rust. El historial de chat se restaura y reinicia en Rust, y Studio backfillea en segundo plano solicitudes explícitas desde Codex, Claude y OpenCode. `old-version/` se eliminó: el chat de Claude corre desde Rust, el de Codex y OpenCode desde el servicio `agent-adapter`, y el actualizador avisa y abre la descarga. Falta QA nativa en Windows/macOS y verificar los builds de release con el servicio empaquetado.
+Versión `0.7.4`. Los modelos locales ya tienen diagnóstico, instalación, retirada y configuración nativos en Rust. El historial de chat se restaura y reinicia en Rust, y Studio backfillea en segundo plano solicitudes explícitas desde Codex, Claude y OpenCode. `old-version/` se eliminó: el chat de Claude corre desde Rust, el de Codex y OpenCode desde el servicio `agent-adapter`, y el actualizador avisa y abre la descarga. Falta QA nativa en Windows/macOS y verificar los builds de release con el servicio empaquetado.

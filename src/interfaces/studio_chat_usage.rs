@@ -69,7 +69,7 @@ pub(super) fn usage_bar<'a>(
         ));
     }
     let by_model = crate::features::model_route::spend_summary(spend);
-    if !by_model.is_empty() {
+    if !by_model.is_empty() && brand::white_label().is_none() {
         line = line.push(styles::tip(
             text(by_model).size(11).color(design::accent()),
             "Lo que gastó cada modelo en el modo plan: entrada/salida y, si el agente lo informa, el costo.",
@@ -119,7 +119,7 @@ pub(super) fn usage_bar<'a>(
             );
         }
     }
-    if any && !usage.plan.is_empty() {
+    if any && !usage.plan.is_empty() && brand::white_label().is_none() {
         line = line.push(text(usage.plan.clone()).size(11).color(design::faint()));
     }
     if let Some(message) = refresh {

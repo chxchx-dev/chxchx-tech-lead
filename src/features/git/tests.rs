@@ -382,3 +382,50 @@ fn committing_files_without_changes_says_so_instead_of_a_bare_exit_code() {
         "{failure:?}"
     );
 }
+
+#[test]
+fn visual_merge_pauses_for_review_and_finishes_after_a_conflict_is_prepared() {
+    let Some((_keep, repo)) = repository(true) else {
+        return;
+    };
+    write(&repo, "note.txt", "base\n");
+    repo.commit("base", true).unwrap();
+    repo.create_branch("feature", None).unwrap();
+    write(&repo, "note.txt", "incoming\n");
+    repo.commit("feature", true).unwrap();
+    repo.switch_branch("main", false).unwrap();
+
+    let initial = repo.status().unwrap().oid;
+    repo.merge_branch("feature", false, "main").unwrap();
+    assert!(repo.merge_in_progress());
+    assert_eq!(repo.status().unwrap().oid, initial);
+    repo.abort_merge().unwrap();
+
+    write(&repo, "note.txt", "current\n");
+    repo.commit("current", true).unwrap();
+    repo.merge_branch("feature", false, "main").unwrap();
+    assert!(repo.finish_merge().is_err());
+    let snapshot = repo.read_conflict("note.txt").unwrap();
+    assert_eq!(snapshot.current.as_deref(), Some("current\n"));
+    assert_eq!(snapshot.incoming.as_deref(), Some("incoming\n"));
+    assert!(
+        repo.resolve_conflict("note.txt", &snapshot, &snapshot.document.text)
+            .is_err()
+    );
+
+    write(&repo, "note.txt", "current\nincoming\n");
+    assert!(
+        repo.resolve_conflict("note.txt", &snapshot, "stale\n")
+            .is_err()
+    );
+    assert_eq!(
+        fs::read_to_string(repo.root.join("note.txt")).unwrap(),
+        "current\nincoming\n"
+    );
+    let saved = repo.read_conflict("note.txt").unwrap();
+    repo.resolve_conflict("note.txt", &saved, &saved.document.text)
+        .unwrap();
+    repo.finish_merge().unwrap();
+    assert!(!repo.merge_in_progress());
+    assert!(repo.status().unwrap().entries.is_empty());
+}

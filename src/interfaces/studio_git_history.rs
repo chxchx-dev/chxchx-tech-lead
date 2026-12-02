@@ -236,6 +236,23 @@ pub(super) fn branches(state: &Dashboard) -> Element<'_, Message> {
                     "Pasar a esta rama",
                     tooltip::Position::Left,
                 ));
+                if let Some(status) = &git.status
+                    && !status.detached
+                    && !status.initial
+                {
+                    line = line.push(
+                        button(text("Fusionar…").size(10))
+                            .padding([3, 8])
+                            .style(styles::secondary)
+                            .on_press_maybe((git.busy.is_none() && !git.merge).then(|| {
+                                event(Event::Ask(Confirm::MergeBranch {
+                                    source: branch.name.clone(),
+                                    remote: branch.remote,
+                                    destination: status.head.clone(),
+                                }))
+                            })),
+                    );
+                }
                 if !branch.remote {
                     line = line.push(styles::tip(
                         button(icons::icon("trash", design::muted(), 13.0))

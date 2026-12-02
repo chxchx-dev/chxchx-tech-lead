@@ -1,6 +1,11 @@
 # Changelog
 
-## Sin publicar
+## 0.7.4 — ChxStudio, fusión visual y marca blanca
+
+- **Git en Studio:** fusiona ramas con una revisión antes del commit y resuelve conflictos de texto comparando ambos lados y editando el resultado.
+- **Marca blanca:** elige el nombre del asistente en Ajustes → Identidad y cambia de proveedor en un selector discreto.
+- **Windows x64:** MSI sin firma Authenticode con Studio, CLI, runtime del adaptador, Basic Memory y Serena incluidos. Corregidos el acceso del menú Inicio y las comprobaciones de los comandos instalados.
+- **Ayuda → Buscar actualizaciones:** descarga directamente el instalador adecuado para tu plataforma o abre las notas de la versión.
 
 - **El producto pasa a llamarse ChxStudio.** Un solo comando, `chxstudio` (sin argumentos abre Studio; `chxstudio studio .`, `chxstudio tui .`, `chxstudio doctor`…). Desaparecen `chxchx-tech` y `chxchx`; la ventana de Studio es `chxstudio-gui`, y los paquetes e instaladores se llaman `chxstudio-*`.
 - **Tus datos se conservan:** la carpeta `~/.chxchx-tech-lead` pasa sola a `~/.chxstudio` (se mueve una vez y el nombre viejo queda como enlace). `CHXCHX_TECH_HOME` sigue valiendo como respaldo de `CHXSTUDIO_HOME`. Un proyecto con `.ai/chxchx-tech.toml` sigue funcionando tal cual; los proyectos nuevos usan `.ai/chxstudio.toml`.

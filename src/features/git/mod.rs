@@ -1,6 +1,7 @@
 //! Git for the project: reading its state, the history graph, guidance and changes.
 pub mod graph;
 pub mod guide;
+pub mod merge;
 pub mod operations;
 pub mod parse;
 pub mod plan;

@@ -354,8 +354,86 @@ fn local_card<'a>(state: &Dashboard) -> Element<'a, Message> {
     .into()
 }
 
+#[derive(Clone, PartialEq, Eq)]
+struct AssistantChoice {
+    target: AssistantTarget,
+    label: String,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+enum AssistantTarget {
+    Agent(String),
+    LocalChat(String),
+    LocalModels,
+}
+
+impl std::fmt::Display for AssistantChoice {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.label)
+    }
+}
+
+pub(super) fn selector(state: &Dashboard, name: String) -> Element<'_, Message> {
+    if !trusted(state) {
+        return styles::tip(
+            button(text(name).size(12))
+                .style(styles::secondary)
+                .on_press(Message::Sequence(vec![
+                    Message::Navigate(Page::Setup),
+                    Message::PreviewTrust { desired: true },
+                ])),
+            "Revisar confianza para abrir el asistente",
+            tooltip::Position::Bottom,
+        );
+    }
+    let mut choices = state
+        .agents
+        .catalog
+        .agents
+        .iter()
+        .filter(|agent| agent.available())
+        .map(|agent| AssistantChoice {
+            target: AssistantTarget::Agent(agent.id.clone()),
+            label: agent.label(),
+        })
+        .collect::<Vec<_>>();
+    choices.extend(
+        state
+            .local
+            .snapshot
+            .iter()
+            .flat_map(|snapshot| &snapshot.configured)
+            .map(|model| AssistantChoice {
+                target: AssistantTarget::LocalChat(model.clone()),
+                label: format!("{} · local", local::short(model)),
+            }),
+    );
+    choices.push(AssistantChoice {
+        target: AssistantTarget::LocalModels,
+        label: "Modelos locales…".into(),
+    });
+    iced::widget::pick_list(choices, None::<AssistantChoice>, |choice| {
+        match choice.target {
+            AssistantTarget::Agent(id) => Message::Agents(Event::Chat(id)),
+            AssistantTarget::LocalChat(model) => Message::Local(local::Event::Chat(model)),
+            AssistantTarget::LocalModels => Message::Local(local::Event::Open),
+        }
+    })
+    .placeholder(name)
+    .text_size(12)
+    .padding([4, 9])
+    .into()
+}
+
 /// The sidebar panel.
 pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
+    if let Some(name) = brand::white_label() {
+        return container(styles::vscroll(selector(state, name)).height(Fill))
+            .padding(12)
+            .width(Fill)
+            .height(Fill)
+            .into();
+    }
     let mut list = column![].spacing(8);
     if !trusted(state) {
         list = list.push(
@@ -481,6 +559,13 @@ pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
 
 /// A card for the home page: the agents of the project and a way in.
 pub(super) fn home_card(state: &Dashboard) -> Element<'_, Message> {
+    if let Some(name) = brand::white_label() {
+        return container(selector(state, name))
+            .padding(12)
+            .width(Fill)
+            .style(styles::card)
+            .into();
+    }
     let (available, total) = counts(state);
     let summary = if !state.agents.loaded {
         "Buscando agentes…".to_owned()

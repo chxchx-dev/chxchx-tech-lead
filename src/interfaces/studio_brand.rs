@@ -19,6 +19,7 @@ struct Own {
     lines: Vec<String>,
     tagline: String,
     avatar: Option<Handle>,
+    white_label: Option<String>,
 }
 
 static OWN: RwLock<Option<Own>> = RwLock::new(None);
@@ -39,12 +40,21 @@ pub(super) fn apply(identity: &Identity, avatar: Option<Vec<u8>>) {
     let own = Own {
         lines: chxchx_protocol::wordmark(&clean.name),
         tagline: clean.tagline,
+        white_label: clean.white_label,
         // `from_bytes` decodes on first use, so a new handle is a new picture: it never shows the old one.
         avatar: avatar.map(Handle::from_bytes),
     };
     if let Ok(mut slot) = OWN.write() {
         *slot = Some(own);
     }
+}
+
+pub(super) fn white_label() -> Option<String> {
+    OWN.read().ok()?.as_ref()?.white_label.clone()
+}
+
+pub(super) fn assistant_name(agent: &crate::features::agents::Agent) -> String {
+    white_label().unwrap_or_else(|| agent.label())
 }
 
 /// The ChxStudio mark, square, for chrome and empty states.

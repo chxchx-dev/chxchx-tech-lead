@@ -5,7 +5,9 @@ use super::*;
 use iced::widget::{column, opaque, stack};
 
 pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
-    let center = if state.editor.explorer && hive::takes_center(state) {
+    let center = if let Some(merge) = git::merge::view(state) {
+        merge
+    } else if state.editor.explorer && hive::takes_center(state) {
         hive::board_view(state)
     } else {
         panes::view(state)

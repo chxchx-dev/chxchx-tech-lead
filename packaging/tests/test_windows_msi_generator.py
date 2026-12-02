@@ -58,3 +58,22 @@ def test_msi_runs_required_extras_and_keeps_the_shared_tools_path(tmp_path: Path
     tools_path = tools_component.find(f"{{{WIX}}}Environment[@Id='SharedToolsPathEntry']")
     assert tools_path is not None and tools_path.attrib["Permanent"] == "yes"
     assert tools_path.attrib["Value"] == "[SharedToolsFolder]"
+
+
+def test_start_menu_points_to_the_launcher_for_each_channel(tmp_path: Path) -> None:
+    payload = tmp_path / "payload"
+    cli = payload / "bin" / "chxstudio.exe"
+    cli.parent.mkdir(parents=True)
+    cli.write_bytes(b"cli")
+    (payload / ".chxchx-managed").write_text("a" * 40, encoding="utf-8")
+    (payload / ".chxchx-msi").write_text("channel=stable", encoding="utf-8")
+    output = tmp_path / "ChxStudio.wxs"
+
+    for channel, launcher in (("stable", "chxstudio-gui.cmd"), ("dev", "chxstudio-dev.cmd")):
+        GENERATOR.generate(
+            payload, output, channel=channel, version="0.7.4",
+            commit="a" * 40, project_root=tmp_path,
+        )
+        shortcut = ET.parse(output).find(f".//{{{WIX}}}Shortcut[@Id='StudioShortcut']")
+        assert shortcut is not None
+        assert shortcut.attrib["Target"] == f"[INSTALLFOLDER]shims\\{launcher}"

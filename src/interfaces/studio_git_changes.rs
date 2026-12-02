@@ -28,6 +28,17 @@ pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
     if let Some(guide) = &git.guidance {
         list = list.push(guide_card(guide, git.guide_open));
     }
+    if git.merge && conflicts.is_empty() {
+        list = list.push(
+            button(text("Finalizar fusión").size(12))
+                .style(styles::primary)
+                .padding([6, 10])
+                .on_press_maybe(
+                    (git.busy.is_none() && !git.resolving())
+                        .then(|| event(Event::Merge(super::super::git::merge::Action::Finish))),
+                ),
+        );
+    }
     if git.merge {
         list = list.push(
             button(text("Cancelar la fusión").size(11))
@@ -170,7 +181,12 @@ pub(super) fn view(state: &Dashboard) -> Element<'_, Message> {
     // The message box stays outside the scrolling area: a text editor drawn inside a
     // scrollable is not clipped correctly by the software renderer and shows garbled text.
     column![
-        container(commit_box(state, staged.len(), changed.len())).padding([0, 10]),
+        (!git.merge && conflicts.is_empty()).then(|| container(commit_box(
+            state,
+            staged.len(),
+            changed.len()
+        ))
+        .padding([0, 10])),
         styles::vscroll(container(list).padding([0, 10]))
             .id(SCROLL)
             .height(Fill),

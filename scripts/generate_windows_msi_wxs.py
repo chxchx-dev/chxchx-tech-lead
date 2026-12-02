@@ -68,6 +68,7 @@ def generate(
 
     root_name = install_folder(channel, version, commit)
     label = "ChxStudio Dev" if channel == "dev" else "ChxStudio"
+    launcher = "chxstudio-dev.cmd" if channel == "dev" else "chxstudio-gui.cmd"
     wix = ET.Element(_tag(WIX, "Wix"))
     package = ET.SubElement(
         wix,
@@ -264,7 +265,7 @@ def generate(
         {
             "Id": "StudioShortcut",
             "Name": label,
-            "Target": "[INSTALLFOLDER]shims\\chxstudio-gui.cmd",
+            "Target": f"[INSTALLFOLDER]shims\\{launcher}",
             "WorkingDirectory": "INSTALLFOLDER",
             "Icon": "ChxChxIcon",
             "IconIndex": "0",

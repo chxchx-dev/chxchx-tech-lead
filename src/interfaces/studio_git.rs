@@ -10,6 +10,8 @@ use std::collections::{HashMap, HashSet};
 
 #[path = "studio_git_cmds.rs"]
 mod cmds;
+#[path = "studio_git_merge.rs"]
+pub(super) mod merge;
 #[path = "studio_git_ops.rs"]
 mod ops;
 #[path = "studio_git_suggest.rs"]
@@ -29,6 +31,11 @@ pub(super) enum Confirm {
     Discard(Vec<GitEntry>),
     Push,
     PullMerge,
+    MergeBranch {
+        source: String,
+        remote: bool,
+        destination: String,
+    },
     DeleteBranch(String),
     DropStash(usize),
     AbortMerge,
@@ -59,6 +66,7 @@ pub(super) struct State {
     pub stashes: Vec<GitStash>,
     pub remotes: Vec<String>,
     pub merge: bool,
+    resolution: Option<merge::Draft>,
     pub guidance: Option<Guidance>,
     /// Proposed commits, edited by the user before saving.
     pub plan: Option<Plan>,
@@ -92,6 +100,7 @@ impl Default for State {
             stashes: Vec::new(),
             remotes: Vec::new(),
             merge: false,
+            resolution: None,
             guidance: None,
             plan: None,
             guide_open: false,
@@ -114,6 +123,10 @@ impl Default for State {
 }
 
 impl State {
+    pub fn resolving(&self) -> bool {
+        self.resolution.is_some()
+    }
+
     /// Number shown on the rail: files with any change.
     pub fn change_count(&self) -> usize {
         self.status
@@ -129,6 +142,7 @@ impl State {
 #[derive(Clone, Debug)]
 pub(super) enum Event {
     Refresh,
+    Merge(merge::Action),
     Poll,
     Tab(Tab),
     Edit(text_editor::Action),
@@ -165,6 +179,7 @@ pub(super) enum Event {
 pub(super) fn update(state: &mut Dashboard, event: Event) -> Task<Message> {
     match event {
         Event::Refresh => return refresh(state),
+        Event::Merge(action) => return merge::update(state, action),
         Event::Poll => return poll(state),
         Event::Tab(tab) => {
             state.git.tab = tab;

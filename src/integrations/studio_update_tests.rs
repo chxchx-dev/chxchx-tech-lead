@@ -74,10 +74,29 @@ fn only_release_pages_of_this_project_are_opened() {
             ..Info::default()
         };
         assert!(
-            open_download(&info)
+            open_download(&info, false)
                 .unwrap_err()
                 .contains("no es de los releases"),
             "{url}"
         );
     }
+}
+
+#[test]
+fn the_installer_download_targets_the_checked_version_and_platform() {
+    let base = "https://github.com/example/product/releases";
+    let url = format!("{base}/tag/v0.7.4");
+    for (os, arch, asset) in [
+        ("windows", "x86_64", "chxstudio-windows-x86_64.msi"),
+        ("macos", "aarch64", "chxstudio-installer-macos-arm64.dmg"),
+        ("macos", "x86_64", "chxstudio-installer-macos-x86_64.dmg"),
+        ("linux", "x86_64", "chxstudio-installer-linux-x86_64.tar.gz"),
+    ] {
+        assert_eq!(
+            installer_url(base, &url, os, arch).unwrap(),
+            format!("{base}/download/v0.7.4/{asset}")
+        );
+    }
+    assert!(installer_url(base, &url, "windows", "aarch64").is_err());
+    assert!(installer_url(base, &format!("{url}/extra"), "windows", "x86_64").is_err());
 }

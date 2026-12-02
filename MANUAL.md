@@ -131,6 +131,11 @@ cola. Las claves de idempotencia se ligan a quien las envía (la clave completa,
 su dueño, no pasa de 128 caracteres).
 
 **Tu identidad.** El nombre que se dibuja en letras de bloques, el lema, la imagen y el tema son tuyos.
+En **Ajustes → Identidad → Marca blanca**, activa la opción, escribe un nombre como
+`AlanIA` y pulsa «Aplicar». El chat nativo muestra ese nombre en el selector, las
+pestañas y las respuestas. Abre el selector para ver y cambiar de proveedor. Los
+paneles de modelos y la terminal de cada proveedor conservan su información técnica.
+
 En Studio: Ajustes → Identidad (vista previa en vivo; «Elegir imagen…» abre el selector de archivos). En la
 línea de comandos: `chxstudio identity show`; `identity colors` lista los degradados y `identity set --colors sunset` pone uno; `identity set --name "ana dev" --tagline "mi taller" --avatar
 foto.png --theme forest --accent "#f472b6" --web-theme studio` (añade `--dry-run` para ver cómo quedaría);
@@ -246,7 +251,13 @@ credenciales y sin abrir ventanas.
   en `.git/chxchx-backups/` (se conservan las 10 últimas).
 - **Historial:** commits de todas las ramas con grafo, etiquetas de rama y tag; un clic
   muestra el mensaje y los archivos, y otro abre el diff de ese archivo.
-- **Ramas:** locales y remotas, cambiar, crear y eliminar (confirmación; nunca fuerza).
+- **Ramas:** locales y remotas, cambiar, crear y eliminar. «Fusionar…» incorpora la rama
+  elegida en la actual. Necesitas un proyecto de confianza y un árbol de trabajo limpio.
+  Revisa los cambios y pulsa «Finalizar fusión» para crear el commit.
+- **Resolver conflictos:** en Git → Cambios, pulsa «Resolver». Compara ambas versiones,
+  elige qué lado conservar del primer bloque o edita el resultado. «Guardar y preparar
+  resultado» guarda el archivo con el respaldo del editor y lo prepara en Git. Para
+  binarios, enlaces y conflictos de borrado, usa Git en la terminal.
 - **Explorador:** archivos coloreados y con letra (M, N, D, R, !) y un punto en las carpetas
   con cambios. El estado se refresca al guardar, tras cada acción y cada 8 s.
 - **Gestión de archivos (explorador):** clic derecho o los atajos `F2` (renombrar), `Supr` (eliminar), `Ctrl+C` / `Ctrl+X` /

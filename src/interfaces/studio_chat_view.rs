@@ -72,7 +72,7 @@ pub(in crate::interfaces::studio) fn view<'a>(
         .height(Fill);
     container(
         column![
-            header(chat),
+            header(state, chat),
             body,
             usage::usage_bar(
                 &chat.model.usage,
@@ -105,6 +105,7 @@ fn running(chat: &Chat) -> Option<usage::Running> {
         label: chat
             .turn_pick
             .as_ref()
+            .filter(|_| brand::white_label().is_none())
             .map(|pick| format!("{} · {}", pick.model, pick.effort))
             .unwrap_or_default(),
     })
@@ -148,10 +149,12 @@ fn welcome(chat: &Chat) -> Element<'_, Message> {
         );
     }
     let mut intro = column![
-        art::banner(chat.agent.provider, chat.agent.label()),
+        brand::white_label()
+            .is_none()
+            .then(|| art::banner(chat.agent.provider, chat.agent.label())),
         row![
             brand::mascot(34.0),
-            text(format!("Chat con {}", chat.agent.label()))
+            text(format!("Chat con {}", brand::assistant_name(&chat.agent)))
                 .size(14)
                 .font(design::UI_BOLD),
         ]
@@ -261,7 +264,7 @@ fn icon_button<'a>(
     )
 }
 
-fn header<'a>(chat: &'a Chat) -> Element<'a, Message> {
+fn header<'a>(state: &'a Dashboard, chat: &'a Chat) -> Element<'a, Message> {
     let (status, tint) = if chat.preparing {
         ("Preparando…", design::muted())
     } else if chat.model.awaiting_answer() {
@@ -271,10 +274,22 @@ fn header<'a>(chat: &'a Chat) -> Element<'a, Message> {
     } else {
         ("Listo", design::success())
     };
+    let (avatar, name): (Element<'_, Message>, Element<'_, Message>) =
+        if let Some(name) = brand::white_label() {
+            (brand::mascot(28.0).into(), agents::selector(state, name))
+        } else {
+            (
+                agents::avatar(chat.agent.provider, 28.0),
+                text(chat.agent.label())
+                    .size(13)
+                    .font(design::UI_BOLD)
+                    .into(),
+            )
+        };
     let top = row![
-        agents::avatar(chat.agent.provider, 28.0),
+        avatar,
         column![
-            text(chat.agent.label()).size(13).font(design::UI_BOLD),
+            name,
             row![
                 icons::icon("dot", tint, 9.0),
                 text(status).size(10).color(tint)
@@ -306,7 +321,9 @@ fn header<'a>(chat: &'a Chat) -> Element<'a, Message> {
             .is_some_and(|id| id.starts_with("ollama/"));
         chips = chips.push(chip(
             if local { "cpu" } else { "sparkle" },
-            if local {
+            if brand::white_label().is_some() {
+                "Modelo".to_owned()
+            } else if local {
                 format!("{model} · local")
             } else {
                 model
@@ -343,12 +360,12 @@ fn header<'a>(chat: &'a Chat) -> Element<'a, Message> {
         chips = chips.push(chip(
             "check",
             match plan.last() {
-                Some(last) => format!(
+                Some(last) if brand::white_label().is_none() => format!(
                     "Plan · {} · {}",
                     models::short_name(&last.model),
                     last.effort
                 ),
-                None => "Plan".to_owned(),
+                _ => "Plan".to_owned(),
             },
             true,
             false,

@@ -50,6 +50,20 @@ pub(in crate::interfaces::studio) fn unstage(
 }
 
 pub(in crate::interfaces::studio) fn commit(state: &mut Dashboard, all: bool) -> Task<Message> {
+    if state.git.merge
+        || state
+            .git
+            .status
+            .as_ref()
+            .is_some_and(|status| !status.conflicts().is_empty())
+    {
+        say(
+            state,
+            false,
+            "Resuelve los conflictos y usa «Finalizar fusión» para guardar el merge.",
+        );
+        return Task::none();
+    }
     // Nothing prepared (for example with Ctrl+Enter): save every change.
     let all = all
         || state
@@ -184,6 +198,24 @@ pub(in crate::interfaces::studio) fn confirmed(state: &mut Dashboard) -> Task<Me
             })
         }),
         git::Confirm::Push => push(state, false),
+        git::Confirm::MergeBranch {
+            source,
+            remote,
+            destination,
+        } => {
+            if state.editor.saving || state.editor.tabs.iter().any(|tab| tab.dirty) {
+                say(
+                    state,
+                    false,
+                    "Guarda las pestañas del editor antes de fusionar.",
+                );
+                return Task::none();
+            }
+            state.git.tab = git::Tab::Changes;
+            act(state, "Preparando la fusión…", move |repo| {
+                repo.merge_branch(&source, remote, &destination)
+            })
+        }
         git::Confirm::PullMerge => pull(state, PullMode::Merge),
         git::Confirm::DeleteBranch(name) => act(state, "Eliminando la rama…", move |repo| {
             // An unmerged branch needs an explicit decision; never force it silently.
@@ -198,6 +230,10 @@ pub(in crate::interfaces::studio) fn confirmed(state: &mut Dashboard) -> Task<Me
             repo.stash_drop(index)
         }),
         git::Confirm::AbortMerge => {
+            if state.git.resolution.is_some() {
+                say(state, false, "Cierra primero el editor de fusión.");
+                return Task::none();
+            }
             act(state, "Cancelando la fusión…", |repo| repo.abort_merge())
         }
     }

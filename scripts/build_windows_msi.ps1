@@ -150,7 +150,7 @@ try {
         Copy-Item -LiteralPath $Executable.FullName -Destination $BinDirectory
     }
     Copy-Item -LiteralPath (Join-Path $Bin 'chxchx-agent-adapter.exe') -Destination (Join-Path $ScriptsDirectory 'chxchx-agent-adapter.exe')
-    & (Join-Path $Repository 'scripts\verify_windows_binaries.ps1') -BinDirectory $Bin
+    & (Join-Path $Repository 'scripts\verify_windows_binaries.ps1') -BinDirectory $Bin -RequireAdapter
 
     $CommitText = $Commit + "`n"
     $MarkerEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -201,6 +201,9 @@ try {
         'build', $Wxs, '-arch', 'x64', '-d', "PayloadDir=$Payload",
         '-d', "ProjectRoot=$Repository", '-dcl', 'high', '-o', $Msi
     ) -LogPath (Join-Path $Work 'wix-build.log') -Action 'la construcción del MSI principal'
+    if ((Get-AuthenticodeSignature -LiteralPath $Msi).Status -ne 'NotSigned') {
+        throw 'El MSI de ChxStudio debe publicarse sin firma Authenticode.'
+    }
     Invoke-WixChecked -Arguments @('msi', 'validate', $Msi, '-sice', 'ICE91') `
         -LogPath (Join-Path $Work 'wix-validate.log') -Action 'la validación ICE del MSI principal'
 

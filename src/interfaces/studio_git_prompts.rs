@@ -52,6 +52,16 @@ pub(super) fn confirm_card<'a>(state: &'a Dashboard, confirm: &'a Confirm) -> El
             ),
             "Enviar",
         ),
+        Confirm::MergeBranch {
+            source,
+            destination,
+            ..
+        } => (
+            format!(
+                "¿Fusionar «{source}» en «{destination}»? Podrás revisar el resultado antes de crear el commit."
+            ),
+            "Preparar fusión",
+        ),
         Confirm::PullMerge => (
             "Tu rama y el remoto se separaron. ¿Fusionarlos (merge)? Si hay conflictos te guiaré."
                 .to_owned(),
@@ -63,7 +73,8 @@ pub(super) fn confirm_card<'a>(state: &'a Dashboard, confirm: &'a Confirm) -> El
             "Eliminar",
         ),
         Confirm::AbortMerge => (
-            "¿Cancelar la fusión? Vuelves a como estabas antes de recibir.".to_owned(),
+            "¿Cancelar la fusión? Git abandona la operación y restaura el estado anterior."
+                .to_owned(),
             "Cancelar fusión",
         ),
     };

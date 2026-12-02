@@ -261,15 +261,23 @@ fn assistant<'a>(chat: &'a Chat, index: usize, entry: &'a Entry) -> Element<'a, 
         None => text(&entry.text).size(13).into(),
     };
     row![
-        agents::avatar(chat.agent.provider, 26.0),
+        if brand::white_label().is_some() {
+            brand::mascot(26.0).into()
+        } else {
+            agents::avatar(chat.agent.provider, 26.0)
+        },
         column![
             row![
                 text(
                     match chat.durations.iter().find(|(entry, _)| *entry == index) {
                         Some((_, seconds)) => {
-                            format!("{} · {}", chat.agent.label(), took(*seconds))
+                            format!(
+                                "{} · {}",
+                                brand::assistant_name(&chat.agent),
+                                took(*seconds)
+                            )
                         }
-                        None => chat.agent.label(),
+                        None => brand::assistant_name(&chat.agent),
                     }
                 )
                 .size(11)
