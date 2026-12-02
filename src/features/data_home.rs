@@ -415,12 +415,18 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_of_an_earlier_version_moves_to_the_new_name_and_keeps_its_old_path_working() {
+    fn data_from_an_earlier_version_remains_accessible() {
         let home = scratch("legacy");
         fs::create_dir_all(home.join(LEGACY_FOLDER)).unwrap();
         fs::write(home.join(LEGACY_FOLDER).join("jobs.json"), "{}").unwrap();
         let resolved = resolve_default(&home);
+        #[cfg(unix)]
         assert_eq!(resolved, home.join(".chxstudio"));
+        #[cfg(not(unix))]
+        {
+            assert_eq!(resolved, home.join(LEGACY_FOLDER));
+            assert!(!home.join(".chxstudio").exists());
+        }
         assert!(resolved.join("jobs.json").is_file(), "the data came along");
         #[cfg(unix)]
         assert!(
