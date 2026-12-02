@@ -176,7 +176,7 @@ try {
             'rem CHXSTUDIO_CLI_SHIM',
             'set "APP_ROOT=%~dp0.."',
             'set "CHXCHX_AGENT_ADAPTER=%APP_ROOT%\.venv\Scripts\chxchx-agent-adapter.exe"',
-            '"%APP_ROOT%\bin\' + $Executable.Name + '" %*'
+            ('"%APP_ROOT%\bin\{0}" %*' -f $Executable.Name)
         )
         [System.IO.File]::WriteAllLines((Join-Path $Shims "$Command.cmd"), $Lines, [System.Text.Encoding]::ASCII)
     }
